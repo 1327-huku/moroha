@@ -30,11 +30,12 @@
     html, body {
       width: 100%;
       height: 100%;
-      background-color: var(--bg-void);
       color: var(--pure-white);
       font-family: var(--font-jp);
       overflow-x: hidden;
     }
+
+    html { background-color: var(--bg-void); }
 
     /* =========================================
        超絶シネマティック背景（全画面・ドアップ・アニメーション）
@@ -45,7 +46,6 @@
       width: 130%; height: 130%;
       z-index: -3;
       pointer-events: none;
-      background-color: var(--bg-void);
     }
 
     .bg-image {
@@ -57,7 +57,7 @@
       background-position: center 30%;
       background-repeat: no-repeat;
       opacity: 0;
-      filter: grayscale(80%) contrast(1.4) brightness(0.35);
+      filter: grayscale(55%) contrast(1.2) brightness(0.55);
       transition: opacity 3s ease-in-out;
       transform: scale(1.0);
     }
@@ -110,47 +110,6 @@
       gap: 10px;
       position: relative;
       z-index: 10;
-    }
-
-    .quote-block {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      animation: textReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-      background: rgba(10, 10, 12, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 14px 18px;
-      border-radius: 6px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
-    }
-
-    .quote-text {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.8;
-      letter-spacing: 0.12em;
-      color: var(--pure-white);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 8px rgba(255, 255, 255, 0.2);
-      white-space: pre-wrap;
-    }
-
-    .quote-song {
-      font-size: 10.5px;
-      color: var(--crimson);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      margin-top: 4px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    @keyframes textReveal {
-      0% { opacity: 0; transform: translateY(8px); filter: blur(4px); }
-      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
     }
 
     .start-screen {
@@ -818,678 +777,299 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
+
+    /* 縦書きの一言 */
+    .side-stage { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; min-height: 160px; }
+    .verse, .verse-from {
+      position: absolute; top: 0; bottom: 0; writing-mode: vertical-rl; overflow: hidden;
+      pointer-events: none; text-shadow: 0 0 10px #000, 0 1px 3px #000;
+    }
+    .verse { right: 0; max-width: calc(50% - 76px); font-size: 11.5px; font-weight: 600; line-height: 1.9; letter-spacing: .16em; white-space: pre-line; border-right: 1px solid var(--crimson); padding-right: 6px; animation: verseIn 1s ease; }
+    .verse-from { left: 0; font-size: 10.5px; letter-spacing: .3em; color: var(--off-white); border-left: 1px solid var(--crimson); padding-left: 6px; }
+    .verse:empty, .verse-from:empty { display: none; }
+    .result-hero .verse { max-width: calc(100% - 48px); }
+    @keyframes verseIn { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+
+    .panel { width: 100%; background: rgba(10,10,12,.7); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 10px 12px; text-align: left; font-size: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .panel input[type=file] { width: 100%; margin-top: 6px; color: #fff; font-size: 12px; }
+    .panel summary { cursor: pointer; }
+    .panel textarea { width: 100%; height: 120px; margin-top: 8px; padding: 8px; background: #0b0b0d; color: #fff; border: 1px solid #555; font: inherit; user-select: text; -webkit-user-select: text; }
+    .counts { display: flex; gap: 7px; width: 100%; }
+    .counts button, .btn-sub { flex: 1; padding: 10px; background: rgba(18,18,21,.75); color: #fff; border: 1px solid rgba(255,255,255,.25); font-family: var(--font-jp); font-weight: 700; cursor: pointer; }
+    .counts button.active { background: #fff; color: #070708; box-shadow: inset 0 -3px 0 var(--crimson); }
+    .btn-primary-action:disabled { opacity: .45; cursor: default; }
+    .start-screen { gap: 16px; }
   </style>
 </head>
 <body>
   <div id="bgSlideshow"></div>
-
   <div class="app-shell">
     <section id="startScreen" class="start-screen">
-      <div class="hero-quote-wrapper">
-        <div id="startQuote" class="quote-block"></div>
-      </div>
-      <div class="jacket-emblem">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <div class="side-stage">
+        <div class="verse-from" data-from></div>
+        <div class="jacket-emblem"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="verse" data-verse></div>
       </div>
       <div class="title-group">
-        <div class="sub-label">Acoustic Rap Intro Quiz</div>
         <h1>MOROHA</h1>
         <p>一音の衝動から、魂の楽曲を撃ち抜け。</p>
       </div>
-      <button id="startBtn" class="btn-primary-action">挑戦を始める</button>
+      <div class="panel">
+        曲の音声ファイルをまとめて選択（どこにも送信されません）
+        <input type="file" id="files" accept="audio/*" multiple>
+        <div id="info"></div>
+      </div>
+      <div class="counts" id="counts">
+        <button data-v="10" class="active">10問</button><button data-v="20">20問</button><button data-v="999">全曲</button>
+      </div>
+      <button id="startBtn" class="btn-primary-action" disabled>挑戦を始める</button>
+      <details class="panel">
+        <summary>胸に刻む言葉を設定する</summary>
+        <textarea id="words" placeholder="1行に1つ。改行したい所は / 、最後に ｜曲名&#10;例）今日も一歩ずつ / 前へ｜曲名"></textarea>
+        <button id="saveWords" class="btn-sub">この端末に保存</button>
+        <div id="saved"></div>
+      </details>
     </section>
 
     <main id="quizScreen" class="quiz-screen">
       <header class="hud-header">
         <div class="hud-grid">
-          <div class="hud-item left">
-            <span class="hud-label">問</span>
-            <div class="hud-value"><span id="qNum">1</span><span class="denom">/10</span></div>
-          </div>
-          <div class="hud-item center">
-            <span class="hud-label">連続正解</span>
-            <div id="streakVal" class="hud-value">0</div>
-          </div>
-          <div class="hud-item right">
-            <span class="hud-label">得点</span>
-            <div id="scoreVal" class="hud-value">0</div>
-          </div>
+          <div class="hud-item left"><span class="hud-label">問</span><div class="hud-value"><span id="qNum"></span><span class="denom" id="qAll"></span></div></div>
+          <div class="hud-item center"><span class="hud-label">連続正解</span><div id="streakVal" class="hud-value">0</div></div>
+          <div class="hud-item right"><span class="hud-label">得点</span><div id="scoreVal" class="hud-value">0</div></div>
         </div>
-        <div class="progress-track">
-          <div id="progressFill" class="progress-fill"></div>
-        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
       </header>
-
-      <div class="quiz-quote-area">
-        <div id="quizQuote" class="quote-block"></div>
-      </div>
-
       <div class="duration-grid" id="durationGrid">
-        <button class="dur-btn active" data-index="0">
-          <span class="dur-title">一音目</span>
-          <span class="dur-pts">100点</span>
-        </button>
-        <button class="dur-btn" data-index="1">
-          <span class="dur-title">1秒</span>
-          <span class="dur-pts">70点</span>
-        </button>
-        <button class="dur-btn" data-index="2">
-          <span class="dur-title">2秒</span>
-          <span class="dur-pts">50点</span>
-        </button>
-        <button class="dur-btn" data-index="3">
-          <span class="dur-title">3秒</span>
-          <span class="dur-pts">30点</span>
-        </button>
+        <button class="dur-btn" data-index="0"><span class="dur-title">一音目</span><span class="dur-pts">100点</span></button>
+        <button class="dur-btn" data-index="1"><span class="dur-title">1秒</span><span class="dur-pts">70点</span></button>
+        <button class="dur-btn" data-index="2"><span class="dur-title">2秒</span><span class="dur-pts">50点</span></button>
+        <button class="dur-btn" data-index="3"><span class="dur-title">3秒</span><span class="dur-pts">30点</span></button>
       </div>
-
-      <div class="player-stage">
-        <div id="discWrapper" class="disc-wrapper" role="button" aria-label="再生">
-          <svg id="tickRing" class="tick-ring" viewBox="0 0 160 160"></svg>
-          <svg class="progress-ring" viewBox="0 0 140 140">
-            <circle class="progress-ring-bg" cx="70" cy="70" r="62"></circle>
-            <circle id="progressRingBar" class="progress-ring-bar" cx="70" cy="70" r="62"></circle>
-          </svg>
+      <div class="side-stage">
+        <div class="verse-from" data-from></div>
+        <div id="discWrapper" class="disc-wrapper" role="button" tabindex="0" aria-label="再生">
+          <svg id="tickRing" class="tick-ring" viewBox="0 0 160 160" style="overflow:visible"></svg>
+          <svg class="progress-ring" viewBox="0 0 140 140"><circle class="progress-ring-bg" cx="70" cy="70" r="62"></circle><circle id="ring" class="progress-ring-bar" cx="70" cy="70" r="62"></circle></svg>
           <div class="play-core">
             <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            <div class="eq-bars">
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-            </div>
+            <div class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
           </div>
         </div>
+        <div class="verse" data-verse></div>
       </div>
-
       <div id="choicesGrid" class="choices-grid"></div>
-
       <div id="nextBar" class="next-bar">
-        <div class="result-badge">
-          <span id="resultStatus" class="status-text ok">正解 +100点</span>
-          <span id="resultSongName" class="song-sub"></span>
-        </div>
-        <button id="nextBtn" class="btn-next">次の問題へ →</button>
+        <div class="result-badge"><span id="resultStatus" class="status-text"></span><span id="resultSong" class="song-sub"></span></div>
+        <button id="nextBtn" class="btn-next"></button>
       </div>
     </main>
 
     <section id="resultScreen" class="result-screen">
       <div class="result-hero">
-        <div id="rankLabel" class="result-rank-label">RESULT</div>
-        <div id="finalScore" class="result-score-box">0</div>
-        <div class="result-score-max">MAX 1000 POINTS</div>
-        
-        <div class="final-quote-area">
-          <div id="resultQuote" class="quote-block"></div>
-        </div>
+        <div id="rankLabel" class="result-rank-label"></div>
+        <div id="finalScore" class="result-score-box"></div>
+        <div id="maxScore" class="result-score-max"></div>
+        <div class="side-stage" style="margin-top:16px"><div class="verse-from" data-from></div><div class="verse" data-verse></div></div>
       </div>
-      
       <div class="result-stats">
-        <div class="stat-cell">
-          <span>正解数</span>
-          <span id="finalCorrect">0 / 10</span>
-        </div>
-        <div class="stat-cell">
-          <span>最大連続正解</span>
-          <span id="finalMaxStreak">0</span>
-        </div>
+        <div class="stat-cell"><span>正解数</span><span id="finalCorrect"></span></div>
+        <div class="stat-cell"><span>最大連続正解</span><span id="finalStreak"></span></div>
       </div>
-      
       <div id="historyList" class="history-list"></div>
+      <button id="missBtn" class="btn-sub">間違えた曲だけ再挑戦</button>
       <button id="retryBtn" class="btn-primary-action">もう一度挑戦する</button>
+      <button id="homeBtn" class="btn-sub">最初に戻る</button>
     </section>
   </div>
 
-  <script>
-    // GitHubのリポジトリに上がっているファイル名を指定
-    const imageFiles = [
-      "JPEG画像.JPEG",
-      "JPEG画像 2.JPEG",
-      "JPEG画像 3.JPEG",
-      "JPEG画像 4.JPEG",
-      "JPEG画像 5.JPEG",
-      "JPEG画像 6.JPEG",
-      "JPEG画像 7.JPEG"
-    ];
+<script>
+// 背景写真：index.html と同じ場所に置いたファイル名
+const IMAGES = ["JPEG画像.JPEG","JPEG画像 2.JPEG","JPEG画像 3.JPEG","JPEG画像 4.JPEG","JPEG画像 5.JPEG","JPEG画像 6.JPEG","JPEG画像 7.JPEG"];
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-    const slideshowContainer = document.getElementById('bgSlideshow');
-    
-    imageFiles.forEach(fileName => {
-      const div = document.createElement('div');
-      div.className = 'bg-image';
-      // URLエンコードを外してそのまま指定（クォーテーションで囲むことでスペースを許容）
-      div.style.backgroundImage = `url("${fileName}")`;
-      slideshowContainer.appendChild(div);
-    });
+// 背景（読み込めた写真だけを順番に表示）
+const slides = []; let slide = 0;
+IMAGES.forEach(name => {
+  const img = new Image(), url = encodeURI(name), d = document.createElement('div');
+  d.className = 'bg-image'; $('bgSlideshow').appendChild(d);
+  img.onload = () => { d.style.backgroundImage = `url("${url}")`; slides.push(d); if (slides.length === 1) d.classList.add('active'); };
+  img.src = url;
+});
+setInterval(() => {
+  if (slides.length < 2) return;
+  slides[slide].classList.remove('active');
+  slide = (slide + 1) % slides.length;
+  slides[slide].classList.add('active');
+}, 10000);
 
-    const bgImages = document.querySelectorAll('.bg-image');
-    let currentBgIndex = 0;
-    
-    function startBgSlideshow() {
-      if (bgImages.length === 0) return;
-      
-      setTimeout(() => {
-        bgImages[0].classList.add('active');
-      }, 100);
-      
-      setInterval(() => {
-        bgImages[currentBgIndex].classList.remove('active');
-        currentBgIndex = (currentBgIndex + 1) % bgImages.length;
-        
-        setTimeout(() => {
-            bgImages[currentBgIndex].classList.add('active');
-        }, 50);
-      }, 12000); 
-    }
+// 一言（入力した内容はこの端末のブラウザにだけ保存）
+const KEY = 'quizWords';
+let words = '';
+try { words = localStorage.getItem(KEY) || ''; } catch {}
+$('words').value = words;
+function verse(avoid) {
+  const list = words.split('\n').map(l => l.split(/[｜|]/)).filter(([t, s]) => t.trim() && (!avoid || (s || '').trim() !== avoid));
+  const [text = '', song = ''] = list.length ? list[Math.random() * list.length | 0] : [];
+  document.querySelectorAll('[data-verse]').forEach(el => {
+    el.textContent = text.trim().split('/').map(s => s.trim()).join('\n');
+    el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+  });
+  // 問題中は曲名を出さない（ヒントになるため）
+  document.querySelectorAll('[data-from]').forEach(el => el.textContent = !avoid && song.trim() ? `『${song.trim()}』` : '');
+}
+$('saveWords').onclick = () => {
+  words = $('words').value;
+  try { localStorage.setItem(KEY, words); $('saved').textContent = '保存しました'; } catch { $('saved').textContent = '保存できない設定のため、今回だけ表示します'; }
+  verse();
+};
 
-    startBgSlideshow();
+// 曲
+let tracks = [], deck = [], missed = [], count = 10, i = 0, score = 0, streak = 0, best = 0, right = 0, history = [];
+let ctx, analyser, source, buffer, used = -1, picked = 0, answered = false, serial = 0, anim;
+$('files').onchange = e => {
+  tracks = [...e.target.files].map(file => ({ file, title: file.name.normalize('NFC').replace(/\.[^.]+$/, '').replace(/^\d+[_\- .]+/, '').split('=')[0] }));
+  const n = new Set(tracks.map(t => t.title)).size;
+  $('info').textContent = n < 2 ? '2曲以上を選んでください' : `${tracks.length}曲を読み込みました`;
+  $('startBtn').disabled = n < 2;
+};
+$('counts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  count = +b.dataset.v;
+  [...$('counts').children].forEach(x => x.classList.toggle('active', x === b));
+};
 
-    const QUOTES = [
-      { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命", type: "resolve" },
-      { text: "悔しさや悲しみ恥ずかしさに\nお前が負けてもいい理由などない", song: "革命", type: "resolve" },
-      { text: "他人の名言 全部 綺麗事\n自分の宣言だけが本物", song: "宿命", type: "resolve" },
-      { text: "覚悟があれば足下が道だ", song: "宿命", type: "resolve" },
-      { text: "問題は君が普通で終わっていいかって事さ", song: "夜に数えて", type: "resolve" },
-      { text: "天下一への近道は地道", song: "一文銭", type: "resolve" },
-      { text: "輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く\n悔しいならやって見せろと自分 自分なんかとそれ押し込める自分", song: "ハダ色の日々", type: "resolve" },
-      { text: "金がなくたって心は錦だ\nそれを言ったのはどこの金持ちだ", song: "米", type: "reality" },
-      { text: "小銭掴んで殴り込む明日", song: "米", type: "reality" },
-      { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭", type: "reality" },
-      { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow", type: "reality" },
-      { text: "アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに\n塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ", song: "ハダ色の日々", type: "reality" },
-      { text: "俺は弱い すぐに調子乗る\nそれでも 愛された記憶だけは片時も離さない", song: "五文銭", type: "love" },
-      { text: "一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う\nそんな君との一生が俺のお願い", song: "ネクター", type: "love" },
-      { text: "夢を諦めた奴の分まで なんて言わねえ\nそいつの夢はそいつだけのもの", song: "やめるなら今だ", type: "love" }
-    ];
+function audio() {
+  if (!ctx) {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.connect(ctx.destination);
+  }
+  ctx.resume();
+}
 
-    function getRandomQuote(typeFilter = null) {
-      const filtered = typeFilter ? QUOTES.filter(q => q.type === typeFilter) : QUOTES;
-      return filtered[Math.floor(Math.random() * filtered.length)];
-    }
+const DUR = [[0.3, 100, '一音目'], [1, 70, '1秒'], [2, 50, '2秒'], [3, 30, '3秒']];
+const durBtns = [...document.querySelectorAll('.dur-btn')], disc = $('discWrapper'), ring = $('ring'), C = 2 * Math.PI * 62;
+$('tickRing').innerHTML = Array.from({ length: 60 }, (_, k) => `<line x1="80" y1="6" x2="80" y2="2" stroke="rgba(255,255,255,.6)" stroke-width="1.4" transform="rotate(${k * 6} 80 80)"/>`).join('');
+const ticks = [...$('tickRing').children], levels = new Uint8Array(64);
 
-    function renderQuote(elementId, quoteObj) {
-      const el = document.getElementById(elementId);
-      el.style.animation = 'none';
-      el.offsetHeight; 
-      el.style.animation = null;
-      
-      const formattedText = quoteObj.text.replace(/\n/g, '<br>');
-      el.innerHTML = `
-        <div class="quote-text">「${formattedText}」</div>
-        <div class="quote-song">— 『${quoteObj.song}』</div>
-      `;
-    }
+function stop() {
+  cancelAnimationFrame(anim);
+  if (source) { source.onended = null; try { source.stop(); } catch {} source = null; }
+  disc.classList.remove('playing');
+  ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
+  ticks.forEach(t => t.setAttribute('y2', 2));
+}
+function play(sec) {
+  if (!buffer) return;
+  audio(); stop();
+  const d = Math.min(sec, buffer.duration), gain = ctx.createGain(), t0 = ctx.currentTime;
+  gain.gain.setValueAtTime(1, t0); gain.gain.setValueAtTime(1, t0 + d - 0.02); gain.gain.linearRampToValueAtTime(0, t0 + d);
+  source = ctx.createBufferSource(); source.buffer = buffer; source.connect(gain); gain.connect(analyser);
+  source.onended = stop; source.start(t0, 0, d);
+  disc.classList.add('playing');
+  const tick = () => {
+    ring.style.strokeDashoffset = C * (1 - Math.min((ctx.currentTime - t0) / d, 1));
+    analyser.getByteFrequencyData(levels);
+    ticks.forEach((t, k) => t.setAttribute('y2', 2 - (levels[k < 30 ? k : 59 - k] / 255) ** 2 * 22));
+    anim = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function listen(idx) {
+  picked = idx;
+  if (!buffer) return;
+  if (!answered) {
+    used = Math.max(used, idx);
+    [...$('choicesGrid').children].forEach(b => b.disabled = false);
+  }
+  durBtns.forEach((b, k) => { b.classList.toggle('active', k === idx); b.classList.toggle('used', k <= used); });
+  play(DUR[idx][0]);
+}
+durBtns.forEach((b, k) => b.onclick = () => listen(k));
+disc.onclick = () => { if (answered) { source ? stop() : play(999); } else listen(picked); };
 
-    const TRACKS = [
-      { title: "バトル鉛筆", files: ["01_バトル鉛筆=ばとるえんぴつ.mp3"] },
-      { title: "新約「償い」", files: ["02_新約「償い」=しんやくつぐない=償い=つぐない.mp3", "02_新約「償い」=しんやく「つぐない」=償い=つぐない.mp3"] },
-      { title: "GOLD", files: ["03_GOLD=ゴールド.mp3"] },
-      { title: "二文銭", files: ["04_二文銭=にもんせん.mp3"] },
-      { title: "黙闘", files: ["05_黙闘=もくとう.mp3"] },
-      { title: "0G", files: ["06_0G=OG.mp3"] },
-      { title: "エリザベス", files: ["07_エリザベス.mp3"] },
-      { title: "四文銭", files: ["08_四文銭=しもんせん=よんもんせん.mp3"] },
-      { title: "スタミナ太郎", files: ["09_スタミナ太郎=すたみなたろう.mp3"] },
-      { title: "行くぞ", files: ["10_行くぞ=いくぞ.mp3"] },
-      { title: "一文銭", files: ["11_一文銭=いちもんせん.mp3"] },
-      { title: "ストロンガー", files: ["12_ストロンガー.mp3"] },
-      { title: "VS", files: ["13_VS=バーサス.mp3"] },
-      { title: "六文銭", files: ["14_六文銭=ろくもんせん.mp3"] },
-      { title: "YES MUSIC, YES LIFE.", files: ["15_YES MUSIC, YES LIFE.=イエスミュージックイエスライフ.mp3"] },
-      { title: "やめるなら今だ", files: ["16_やめるなら今だ=やめるならいまだ.mp3"] },
-      { title: "恩学", files: ["17_恩学=おんがく.mp3"] },
-      { title: "tomorrow", files: ["18_tomorrow=トゥモロー.mp3"] },
-      { title: "上京タワー", files: ["19_上京タワー=じょうきょうタワー.mp3"] },
-      { title: "Brother", files: ["20_Brother=ブラザー.mp3"] },
-      { title: "ネクター", files: ["21_ネクター.mp3"] },
-      { title: "今、偽善者の先頭で", files: ["22_今、偽善者の先頭で=いまぎぜんしゃのせんとうで.mp3", "22_今、偽善者の先頭で=いま、ぎぜんしゃのせんとうで.mp3"] },
-      { title: "スペシャル", files: ["23_スペシャル.mp3"] },
-      { title: "それいけ！フライヤーマン", files: ["24_それいけ！フライヤーマン=それいけフライヤーマン.mp3", "24_それいけ！フライヤーマン=それいけ！フライヤーマン.mp3"] },
-      { title: "燦美歌", files: ["25_燦美歌=さんびか.mp3"] },
-      { title: "主題歌", files: ["26_主題歌=しゅだいか.mp3"] },
-      { title: "ハダ色の日々", files: ["27_ハダ色の日々=はだいろのひび.mp3"] },
-      { title: "Salad bowl", files: ["28_Salad bowl=サラダボウル.mp3"] },
-      { title: "宿命", files: ["29_宿命=しゅくめい.mp3"] },
-      { title: "あいしてる", files: ["30_あいしてる=愛してる.mp3"] },
-      { title: "夜に数えて", files: ["31_夜に数えて=よるにかぞえて.mp3"] },
-      { title: "俺が俺で俺だ", files: ["32_俺が俺で俺だ=おれがおれでおれだ.mp3"] },
-      { title: "米", files: ["33_米=こめ.mp3"] },
-      { title: "げこくのジョー", files: ["34_げこくのジョー.mp3"] }
-    ];
-
-    const DURATIONS = [
-      { label: "一音目", seconds: 0.25, points: 100 },
-      { label: "1秒",   seconds: 1.00, points: 70 },
-      { label: "2秒",   seconds: 2.00, points: 50 },
-      { label: "3秒",   seconds: 3.00, points: 30 }
-    ];
-
-    const TOTAL_QUESTIONS = 10;
-    const RING_RADIUS = 62;
-    const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-    let quizDeck = [];
-    let currentIndex = 0;
-    let selectedDurationIdx = 0;
-    let score = 0;
-    let streak = 0;
-    let maxStreak = 0;
-    let correctCount = 0;
-    let isAnswered = false;
-    let history = [];
-
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-    let activeSource = null;
-    let currentAudioBuffer = null;
-    let isPlayingNow = false;
-    let playAnimFrame = null;
-    let playStartTime = 0;
-    let targetPlaySeconds = 0.25;
-    let loadSerial = 0;
-
-    const fallbackAudio = new Audio();
-    fallbackAudio.preload = "auto";
-    fallbackAudio.volume = 1.0;
-
-    function ensureAudioContext() {
-      if (!audioCtx && AudioCtx) {
-        audioCtx = new AudioCtx();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    const startScreen = document.getElementById("startScreen");
-    const quizScreen = document.getElementById("quizScreen");
-    const resultScreen = document.getElementById("resultScreen");
-    const startBtn = document.getElementById("startBtn");
-    const qNumEl = document.getElementById("qNum");
-    const streakValEl = document.getElementById("streakVal");
-    const scoreValEl = document.getElementById("scoreVal");
-    const progressFillEl = document.getElementById("progressFill");
-    const durBtns = Array.from(document.querySelectorAll(".dur-btn"));
-    const discWrapper = document.getElementById("discWrapper");
-    const progressRingBar = document.getElementById("progressRingBar");
-    const choicesGrid = document.getElementById("choicesGrid");
-    const nextBar = document.getElementById("nextBar");
-    const resultStatus = document.getElementById("resultStatus");
-    const resultSongName = document.getElementById("resultSongName");
-    const nextBtn = document.getElementById("nextBtn");
-    const retryBtn = document.getElementById("retryBtn");
-
-    function buildTickRing() {
-      const svg = document.getElementById("tickRing");
-      const totalTicks = 60;
-      const cx = 80, cy = 80;
-      let html = "";
-      for (let i = 0; i < totalTicks; i++) {
-        const angle = (i * 360) / totalTicks;
-        const isMajor = i % 5 === 0;
-        const r1 = isMajor ? 73 : 74.5;
-        const r2 = 78;
-        const stroke = isMajor ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.4)";
-        const width = isMajor ? 1.4 : 0.9;
-        html += `<line x1="${cx}" y1="${cy - r1}" x2="${cx}" y2="${cy - r2}" stroke="${stroke}" stroke-width="${width}" transform="rotate(${angle} ${cx} ${cy})" />`;
-      }
-      svg.innerHTML = html;
-      progressRingBar.style.strokeDasharray = RING_CIRCUMFERENCE;
-      progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE;
-    }
-
-    async function loadTrackBuffer(track) {
-      if (track.audioBuffer) return track.audioBuffer;
-      const candidates = [];
-      for (const f of track.files) {
-        const nfc = f.normalize("NFC");
-        const nfd = f.normalize("NFD");
-        candidates.push(encodeURIComponent(nfc));
-        if (nfd !== nfc) candidates.push(encodeURIComponent(nfd));
-      }
-      if (location.protocol === "file:" || !AudioCtx) {
-        track.resolvedUrl = candidates[0];
-        return null;
-      }
-      ensureAudioContext();
-      for (const url of candidates) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const arrayBuffer = await res.arrayBuffer();
-          const decoded = await audioCtx.decodeAudioData(arrayBuffer);
-          track.audioBuffer = decoded;
-          track.resolvedUrl = url;
-          return decoded;
-        } catch (e) {}
-      }
-      track.resolvedUrl = candidates[0];
-      return null;
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function stopPlayback() {
-      if (playAnimFrame) {
-        cancelAnimationFrame(playAnimFrame);
-        playAnimFrame = null;
-      }
-      if (activeSource) {
-        try {
-          activeSource.onended = null;
-          activeSource.stop(0);
-          activeSource.disconnect();
-        } catch (e) {}
-        activeSource = null;
-      }
-      if (!fallbackAudio.paused) fallbackAudio.pause();
-      isPlayingNow = false;
-      discWrapper.classList.remove("playing");
-      progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE;
-    }
-
-    function playSnippetFromZero(seconds) {
-      stopPlayback();
-      ensureAudioContext();
-      targetPlaySeconds = seconds;
-
-      if (currentAudioBuffer && audioCtx) {
-        const playDuration = Math.min(seconds, currentAudioBuffer.duration);
-        const source = audioCtx.createBufferSource();
-        source.buffer = currentAudioBuffer;
-        source.connect(audioCtx.destination);
-        activeSource = source;
-        isPlayingNow = true;
-        discWrapper.classList.add("playing");
-        playStartTime = performance.now();
-        source.onended = () => {
-          if (activeSource === source) stopPlayback();
-        };
-        source.start(0, 0, playDuration);
-
-        const tick = (now) => {
-          if (!isPlayingNow || activeSource !== source) return;
-          const elapsed = (now - playStartTime) / 1000;
-          const ratio = Math.min(elapsed / playDuration, 1);
-          progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-          if (elapsed < playDuration) playAnimFrame = requestAnimationFrame(tick);
-        };
-        playAnimFrame = requestAnimationFrame(tick);
-        return;
-      }
-
-      const startFallback = () => {
-        fallbackAudio.play().then(() => {
-          isPlayingNow = true;
-          discWrapper.classList.add("playing");
-          playStartTime = performance.now();
-          const tick = (now) => {
-            if (!isPlayingNow) return;
-            const elapsed = (now - playStartTime) / 1000;
-            const ratio = Math.min(elapsed / targetPlaySeconds, 1);
-            progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-            if (elapsed >= targetPlaySeconds) {
-              stopPlayback();
-              return;
-            }
-            playAnimFrame = requestAnimationFrame(tick);
-          };
-          playAnimFrame = requestAnimationFrame(tick);
-        }).catch(() => {
-          discWrapper.classList.remove("playing");
-        });
-      };
-
-      if (fallbackAudio.src) {
-        if (Math.abs(fallbackAudio.currentTime) < 0.01) {
-          startFallback();
-        } else {
-          const onSeeked = () => {
-            fallbackAudio.removeEventListener("seeked", onSeeked);
-            startFallback();
-          };
-          fallbackAudio.addEventListener("seeked", onSeeked);
-          fallbackAudio.currentTime = 0;
-        }
-      }
-    }
-
-    function toggleFullPlayback() {
-      if (isPlayingNow) {
-        stopPlayback();
-        return;
-      }
-      ensureAudioContext();
-      if (currentAudioBuffer && audioCtx) {
-        const source = audioCtx.createBufferSource();
-        source.buffer = currentAudioBuffer;
-        source.connect(audioCtx.destination);
-        activeSource = source;
-        isPlayingNow = true;
-        discWrapper.classList.add("playing");
-        progressRingBar.style.strokeDashoffset = 0;
-        source.onended = () => {
-          if (activeSource === source) stopPlayback();
-        };
-        source.start(0, 0);
-        return;
-      }
-      if (fallbackAudio.src) {
-        fallbackAudio.currentTime = 0;
-        fallbackAudio.play().then(() => {
-          isPlayingNow = true;
-          discWrapper.classList.add("playing");
-          progressRingBar.style.strokeDashoffset = 0;
-        }).catch(() => {});
-      }
-    }
-
-    function selectDuration(idx, shouldPlay = true) {
-      if (isAnswered) return;
-      selectedDurationIdx = idx;
-      durBtns.forEach((btn, i) => {
-        btn.classList.toggle("active", i === idx);
-        if (i <= idx) btn.classList.add("used");
-      });
-      if (shouldPlay) playSnippetFromZero(DURATIONS[idx].seconds);
-    }
-
-    function buildChoices(correctTitle) {
-      const others = TRACKS.map(t => t.title).filter(title => title !== correctTitle);
-      const dummies = shuffle(others).slice(0, 9);
-      return shuffle([correctTitle, ...dummies]);
-    }
-
-    async function renderQuestion() {
-      const mySerial = ++loadSerial;
-      stopPlayback();
-      currentAudioBuffer = null;
-      isAnswered = false;
-      nextBar.classList.remove("visible");
-
-      renderQuote('quizQuote', getRandomQuote());
-
-      const currentTrack = quizDeck[currentIndex];
-      qNumEl.textContent = currentIndex + 1;
-      streakValEl.textContent = streak;
-      streakValEl.classList.toggle("heat-glow", streak >= 2);
-      scoreValEl.textContent = score;
-      scoreValEl.classList.toggle("heat-glow", score >= 500);
-      progressFillEl.style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
-
-      durBtns.forEach(btn => btn.classList.remove("used", "active"));
-      selectDuration(0, false);
-
-      const options = buildChoices(currentTrack.title);
-      choicesGrid.innerHTML = "";
-      options.forEach(title => {
-        const btn = document.createElement("button");
-        btn.className = "choice-btn";
-        btn.textContent = title;
-        btn.addEventListener("click", () => handleAnswer(title, btn));
-        choicesGrid.appendChild(btn);
-      });
-
-      const buffer = await loadTrackBuffer(currentTrack);
-      if (mySerial !== loadSerial) return; 
-
-      currentAudioBuffer = buffer;
-      if (!buffer && currentTrack.resolvedUrl) {
-        fallbackAudio.src = currentTrack.resolvedUrl;
-        fallbackAudio.load();
-      }
-
-      playSnippetFromZero(DURATIONS[selectedDurationIdx].seconds);
-
-      if (currentIndex + 1 < quizDeck.length) {
-        loadTrackBuffer(quizDeck[currentIndex + 1]).catch(() => {});
-      }
-    }
-
-    function handleAnswer(selectedTitle, clickedBtn) {
-      if (isAnswered) return;
-      isAnswered = true;
-      stopPlayback();
-
-      const currentTrack = quizDeck[currentIndex];
-      const isCorrect = selectedTitle === currentTrack.title;
-      const durInfo = DURATIONS[selectedDurationIdx];
-      const earned = isCorrect ? durInfo.points : 0;
-
-      if (isCorrect) {
-        score += earned;
-        streak += 1;
-        correctCount += 1;
-        if (streak > maxStreak) maxStreak = streak;
-        clickedBtn.classList.add("correct");
-        resultStatus.textContent = `正解 ＋${earned}点`;
-        resultStatus.className = "status-text ok";
-      } else {
-        streak = 0;
-        clickedBtn.classList.add("wrong");
-        resultStatus.textContent = `不正解`;
-        resultStatus.className = "status-text ng";
-      }
-
-      const allBtns = Array.from(choicesGrid.querySelectorAll(".choice-btn"));
-      allBtns.forEach(btn => {
-        btn.disabled = true;
-        if (btn.textContent === currentTrack.title) {
-          btn.classList.add("correct");
-        } else if (btn !== clickedBtn) {
-          btn.classList.add("dimmed");
-        }
-      });
-
-      scoreValEl.textContent = score;
-      scoreValEl.classList.toggle("heat-glow", score >= 500);
-      streakValEl.textContent = streak;
-      streakValEl.classList.toggle("heat-glow", streak >= 2);
-
-      resultSongName.textContent = `♪ ${currentTrack.title}`;
-      nextBtn.textContent = currentIndex === TOTAL_QUESTIONS - 1 ? "結果を見る →" : "次の問題へ →";
-      nextBar.classList.add("visible");
-
-      history.push({
-        title: currentTrack.title,
-        isCorrect,
-        earned,
-        durationLabel: durInfo.label
-      });
-    }
-
-    function showResults() {
-      stopPlayback();
-      quizScreen.classList.remove("active");
-      resultScreen.classList.add("active");
-
-      document.getElementById("finalScore").textContent = score;
-      document.getElementById("finalCorrect").textContent = `${correctCount} / ${TOTAL_QUESTIONS}`;
-      document.getElementById("finalMaxStreak").textContent = maxStreak;
-
-      let resultQuoteObj;
-      if (score >= 900) {
-        resultQuoteObj = { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命" };
-      } else if (score >= 700) {
-        resultQuoteObj = { text: "覚悟があれば足下が道だ", song: "宿命" };
-      } else if (score >= 400) {
-        resultQuoteObj = { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭" };
-      } else {
-        resultQuoteObj = { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow" };
-      }
-      
-      renderQuote('resultQuote', resultQuoteObj);
-
-      const listEl = document.getElementById("historyList");
-      listEl.innerHTML = "";
-      history.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = `history-item ${item.isCorrect ? "ok" : "ng"}`;
-        row.innerHTML = `
-          <span class="history-title">${idx + 1}. ${item.title}</span>
-          <span class="history-meta">${item.isCorrect ? `○ ${item.durationLabel} (+${item.earned})` : "×"}</span>
-        `;
-        listEl.appendChild(row);
-      });
-    }
-
-    function startGame() {
-      ensureAudioContext();
-      quizDeck = shuffle(TRACKS).slice(0, TOTAL_QUESTIONS);
-      currentIndex = 0;
-      score = 0;
-      streak = 0;
-      maxStreak = 0;
-      correctCount = 0;
-      history = [];
-
-      startScreen.style.display = "none";
-      resultScreen.classList.remove("active");
-      quizScreen.classList.add("active");
-
-      renderQuestion();
-    }
-
-    renderQuote('startQuote', getRandomQuote('resolve'));
-    buildTickRing();
-
-    startBtn.addEventListener("click", startGame);
-    retryBtn.addEventListener("click", startGame);
-
-    durBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        ensureAudioContext();
-        const idx = Number(btn.dataset.index);
-        selectDuration(idx, true);
-      });
-    });
-
-    discWrapper.addEventListener("click", () => {
-      ensureAudioContext();
-      if (isAnswered) {
-        toggleFullPlayback();
-      } else {
-        playSnippetFromZero(DURATIONS[selectedDurationIdx].seconds);
-      }
-    });
-
-    nextBtn.addEventListener("click", () => {
-      ensureAudioContext();
-      if (currentIndex < TOTAL_QUESTIONS - 1) {
-        currentIndex += 1;
-        renderQuestion();
-      } else {
-        showResults();
-      }
-    });
-  </script>
+function show(name) {
+  $('startScreen').style.display = name === 'start' ? 'flex' : 'none';
+  $('quizScreen').classList.toggle('active', name === 'quiz');
+  $('resultScreen').classList.toggle('active', name === 'result');
+  scrollTo(0, 0);
+}
+function begin(list) {
+  audio();
+  deck = list; i = score = streak = best = right = 0; missed = []; history = [];
+  show('quiz'); question();
+}
+function hud() {
+  $('streakVal').textContent = streak; $('streakVal').classList.toggle('heat-glow', streak >= 2);
+  $('scoreVal').textContent = score; $('scoreVal').classList.toggle('heat-glow', score >= 500);
+}
+async function question() {
+  const me = ++serial, track = deck[i];
+  stop(); buffer = null; answered = false; used = -1; picked = 0;
+  $('nextBar').classList.remove('visible');
+  $('qNum').textContent = i + 1; $('qAll').textContent = '/' + deck.length;
+  $('progressFill').style.width = `${(i + 1) / deck.length * 100}%`;
+  durBtns.forEach((b, k) => { b.classList.remove('used'); b.classList.toggle('active', k === 0); });
+  hud(); verse(track.title);
+  const others = shuffle([...new Set(tracks.map(t => t.title))].filter(t => t !== track.title)).slice(0, 9);
+  $('choicesGrid').replaceChildren(...shuffle([track.title, ...others]).map(title => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn'; b.textContent = title; b.disabled = true;
+    b.onclick = () => answer(title, b);
+    return b;
+  }));
+  try {
+    const decoded = await ctx.decodeAudioData(await track.file.arrayBuffer());
+    if (me !== serial) return;
+    buffer = decoded; listen(0);
+  } catch {
+    if (me !== serial) return;
+    $('resultStatus').textContent = '読み込めませんでした'; $('resultSong').textContent = track.file.name;
+    $('nextBtn').textContent = '次へ →'; $('nextBar').classList.add('visible');
+  }
+}
+function answer(title, btn) {
+  if (answered || used < 0) return;
+  answered = true; stop();
+  const track = deck[i], ok = title === track.title, pts = ok ? DUR[used][1] : 0;
+  if (ok) { score += pts; right++; best = Math.max(best, ++streak); } else { streak = 0; missed.push(track); }
+  [...$('choicesGrid').children].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === track.title) b.classList.add('correct');
+    else b.classList.add(b === btn ? 'wrong' : 'dimmed');
+  });
+  history.push({ title: track.title, ok, pts, label: DUR[used][2] });
+  $('resultStatus').textContent = ok ? `正解 ＋${pts}点` : '不正解';
+  $('resultStatus').className = 'status-text ' + (ok ? 'ok' : 'ng');
+  $('resultSong').textContent = `♪ ${track.title}（円を押すと続き）`;
+  $('nextBtn').textContent = i === deck.length - 1 ? '結果を見る →' : '次の問題へ →';
+  $('nextBar').classList.add('visible'); hud();
+  $('nextBar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function results() {
+  stop(); show('result');
+  const rate = score / (deck.length * 100);
+  $('rankLabel').textContent = rate >= .9 ? '完全燃焼' : rate >= .7 ? '覚悟あり' : rate >= .4 ? '道半ば' : '出直し';
+  $('finalScore').textContent = score; $('maxScore').textContent = `MAX ${deck.length * 100} POINTS`;
+  $('finalCorrect').textContent = `${right} / ${deck.length}`; $('finalStreak').textContent = best;
+  $('historyList').replaceChildren(...history.map((h, k) => {
+    const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+    row.className = 'history-item ' + (h.ok ? 'ok' : 'ng');
+    a.className = 'history-title'; a.textContent = `${k + 1}. ${h.title}`;
+    b.className = 'history-meta'; b.textContent = h.ok ? `○ ${h.label} (+${h.pts})` : '×';
+    row.append(a, b); return row;
+  }));
+  $('missBtn').style.display = missed.length ? 'block' : 'none';
+  verse();
+}
+const fresh = () => begin(shuffle(tracks).slice(0, count));
+$('startBtn').onclick = $('retryBtn').onclick = fresh;
+$('missBtn').onclick = () => begin(shuffle(missed));
+$('homeBtn').onclick = () => { show('start'); verse(); };
+$('nextBtn').onclick = () => { if (++i < deck.length) { scrollTo(0, 0); question(); } else results(); };
+verse();
+</script>
 </body>
 </html>
