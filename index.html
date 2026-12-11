@@ -784,21 +784,44 @@
       position: absolute; top: 0; bottom: 0; writing-mode: vertical-rl; overflow: hidden;
       pointer-events: none; text-shadow: 0 0 10px #000, 0 1px 3px #000;
     }
-    .verse { right: 0; max-width: calc(50% - 76px); font-size: 11.5px; font-weight: 600; line-height: 1.9; letter-spacing: .16em; white-space: pre-line; border-right: 1px solid var(--crimson); padding-right: 6px; animation: verseIn 1s ease; }
-    .verse-from { left: 0; font-size: 10.5px; letter-spacing: .3em; color: var(--off-white); border-left: 1px solid var(--crimson); padding-left: 6px; }
+    
+    /* ======== 修正: 文字が見切れないように横幅と余白を調整 ======== */
+    .verse { 
+      right: 0; 
+      max-width: calc(50% - 66px); /* 余裕を持たせる */
+      font-size: 11px; /* 少し小さく */
+      font-weight: 600; 
+      line-height: 1.8; 
+      letter-spacing: .16em; 
+      white-space: pre-wrap; /* pre-lineからpre-wrapに変更し、長い行が折り返されるように */
+      border-right: 1px solid var(--crimson); 
+      padding-right: 6px; 
+      animation: verseIn 1s ease; 
+      display: flex;
+      align-items: center; /* 縦方向の中央寄せ */
+    }
+    
+    .verse-from { 
+      left: 0; 
+      font-size: 10px; 
+      letter-spacing: .3em; 
+      color: var(--off-white); 
+      border-left: 1px solid var(--crimson); 
+      padding-left: 6px; 
+      display: flex;
+      align-items: center;
+    }
     .verse:empty, .verse-from:empty { display: none; }
     .result-hero .verse { max-width: calc(100% - 48px); }
     @keyframes verseIn { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
 
     .panel { width: 100%; background: rgba(10,10,12,.7); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 10px 12px; text-align: left; font-size: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
     
-    /* 非表示にする要素 */
+    /* 非表示にする要素 (ファイルアップロードと名言追加機能) */
     .panel.file-upload-panel { display: none; }
+    .panel.quote-edit-panel { display: none; }
     
-    .panel input[type=file] { width: 100%; margin-top: 6px; color: #fff; font-size: 12px; }
-    .panel summary { cursor: pointer; }
-    .panel textarea { width: 100%; height: 120px; margin-top: 8px; padding: 8px; background: #0b0b0d; color: #fff; border: 1px solid #555; font: inherit; user-select: text; -webkit-user-select: text; }
-    .counts { display: flex; gap: 7px; width: 100%; }
+    .counts { display: flex; gap: 7px; width: 100%; margin-top: 20px; }
     .counts button, .btn-sub { flex: 1; padding: 10px; background: rgba(18,18,21,.75); color: #fff; border: 1px solid rgba(255,255,255,.25); font-family: var(--font-jp); font-weight: 700; cursor: pointer; }
     .counts button.active { background: #fff; color: #070708; box-shadow: inset 0 -3px 0 var(--crimson); }
     .btn-primary-action:disabled { opacity: .45; cursor: default; }
@@ -818,19 +841,23 @@
         <h1>MOROHA</h1>
         <p>一音の衝動から、魂の楽曲を撃ち抜け。</p>
       </div>
+      
+      <!-- ファイル選択パネルは非表示 -->
       <div class="panel file-upload-panel">
-        曲の音声ファイルをまとめて選択（どこにも送信されません）
         <input type="file" id="files" accept="audio/*" multiple>
         <div id="info"></div>
       </div>
+      
       <div class="counts" id="counts">
         <button data-v="10" class="active">10問</button><button data-v="20">20問</button><button data-v="34">全曲</button>
       </div>
       <button id="startBtn" class="btn-primary-action">挑戦を始める</button>
-      <details class="panel">
+      
+      <!-- 名言編集パネルは非表示 -->
+      <details class="panel quote-edit-panel">
         <summary>胸に刻む言葉を設定する</summary>
-        <textarea id="words" placeholder="1行に1つ。改行したい所は / 、最後に ｜曲名&#10;例）今日も一歩ずつ / 前へ｜曲名"></textarea>
-        <button id="saveWords" class="btn-sub">この端末に保存</button>
+        <textarea id="words"></textarea>
+        <button id="saveWords" class="btn-sub">保存</button>
         <div id="saved"></div>
       </details>
     </section>
@@ -908,28 +935,35 @@ setInterval(() => {
   slides[slide].classList.add('active');
 }, 10000);
 
-// 内蔵するMOROHAの名言リスト（デフォルト）
-const DEFAULT_QUOTES = `真っ暗闇の未来に描き殴る蛍光ペンを求めて / 半径0mの世界を変える｜革命
-悔しさや悲しみ恥ずかしさに / お前が負けてもいい理由などない｜革命
-他人の名言 全部 綺麗事 / 自分の宣言だけが本物｜宿命
-覚悟があれば足下が道だ｜宿命
-問題は君が普通で終わっていいかって事さ｜夜に数えて
-天下一への近道は地道｜一文銭
-輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く / 悔しいならやって見せろと自分 自分なんかとそれ押し込める自分｜ハダ色の日々
+// ご指定いただいたMOROHAの歌詞リストのみを内蔵
+const DEFAULT_QUOTES = `今年こそ？来年こそ？何年生きれるつもりで生きてきたんだ / 今日が終わる いや今が終わる そう思えた奴から明日が変わる｜革命
+真っ暗闇の未来に描き殴る 蛍光ペンを求めて / 半径0mの世界を変える 革命起こす幕開けの夜｜革命
+馬鹿にされない位に馬鹿になりたいよ / 毎日毎晩 夢中でやってる｜革命
+『やりたい』『やってた』じゃなく『やってる』 / 進行形以外 信じない｜上京タワー
+弱い犬だからよく吠えるんだよ 黙ってどうなる？吠え続けろ / 本気ださなきゃ人生が終わる / そんな都合良く行かずに続く それが現実だ 凄く残酷だ｜宿命
+恥ずかしさを恐れて走り出せない それはかっこ悪いことじゃないよ / それが普通だ / 問題は君が普通で終わっていいかって事さ｜三文銭
+『君は君らしく』なんて無責任な言葉が / 今日も無数の個性を殺す｜命の不始末
 金がなくたって心は錦だ / それを言ったのはどこの金持ちだ｜米
-小銭掴んで殴り込む明日｜米
-勝ち負けで言えば負けばかり / それでも続けてきた日々だ｜三文銭
-明日やろうは馬鹿野郎 そんな言葉は何度も聞いた / だけど俺は弱えから 今日も明日やろうって思っちまうんだ｜tomorrow
-アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに / 塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ｜ハダ色の日々
-俺は弱い すぐに調子乗る / それでも 愛された記憶だけは片時も離さない｜五文銭
-一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う / そんな君との一生が俺のお願い｜ネクター
-夢を諦めた奴の分まで なんて言わねえ / そいつの夢はそいつだけのもの｜やめるなら今だ`;
+10円舐めたら血の味がした / 小銭掴んで殴り込む明日｜米
+他人の弱さ 言い当てた事を強さと勘違い / 俺はバカだ｜宿命
+『本当にこのままでいいの？』 心の声よ 頼むから黙れ / それが無理ならば開き直って心つき破り 腹から叫べ｜宿命
+居場所はいつまでも原点 / その点をでかくして行く｜恩学
+『忘れ物ねぇか？保険証持ったか？夢は？ / そうか…じゃあもう振り向くな 闘って天下取ってこい』｜上京タワー
+あなたがいた だから名曲｜六文銭
+鏡よ鏡、この世で一番きれいなものは…｜主題歌
+かっこいい言い訳はやめるんだ 冷めた笑いもやめるんだ / 春が来なきゃ始まりを感じないなんていうダサい大学生みたいなこと言うな｜四文銭
+答えはない 正解などないと 悟りめいたことは言えなくて / 答えはどこだ 温もりはどこだ ともがいて 足掻いて のたうち回る / 俺らは落とした涙も連れていく 同じ形の拳探しにいく｜黙闘
+素面じゃ語れぬ夢は惨めだ 現実は辛い暗い時に苦しい / それでも妄想よりは眩しい / 本気を出したらヤバイ俺より いつだって本気なお前がヤバイ｜革命
+ずっとこの街で年をとる？ 絶対嫌だ 行くならば今だ / 経験 感性や可能性 無闇に信じ飛び出した故郷｜上京タワー
+東京なんて来るんじゃなかった 史上最強の弱音を吐くと / 誰もお前なんか呼んじゃいないよと後ろで誰か笑った｜涙
+なぁばあさん そのちりとりで俺のことを片付けてくれないか / 兄さん そのバケツの水でゲボと一緒に流してくれないかな / お嬢ちゃん その消しゴムで俺のことをケアレスミスとして消してくれ｜涙
+お前と同じく、時代に選ばれた訳でもなく、誰かに望まれた訳でもなく、ただ、ただ自分自身に課した使命を果たそうとする二人の同志がここにいたことを！｜tomorrow
+言い訳は優しく肩を叩くが / その先の面倒は一切見ちゃくれない｜三文銭
+人は幸せなら手を叩く / そうじゃない奴が他人を叩く｜0G`;
 
-// 一言（入力した内容はこの端末のブラウザにだけ保存）
+// 一言
 const KEY = 'quizWords';
-let words = '';
-try { words = localStorage.getItem(KEY); } catch {}
-if (!words) words = DEFAULT_QUOTES; // デフォルト名言を初期セット
+let words = DEFAULT_QUOTES; 
 
 $('words').value = words;
 
@@ -937,15 +971,15 @@ function verse(avoid) {
   const list = words.split('\n').map(l => l.split(/[｜|]/)).filter(([t, s]) => t.trim() && (!avoid || (s || '').trim() !== avoid));
   const [text = '', song = ''] = list.length ? list[Math.random() * list.length | 0] : [];
   document.querySelectorAll('[data-verse]').forEach(el => {
+    // スラッシュでの改行を反映
     el.textContent = text.trim().split('/').map(s => s.trim()).join('\n');
     el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
   });
   // 問題中は曲名を出さない（ヒントになるため）
   document.querySelectorAll('[data-from]').forEach(el => el.textContent = !avoid && song.trim() ? `『${song.trim()}』` : '');
 }
+// 自動セーブや手動セーブ機能はUI上非表示にしたため、常に内蔵の言葉が使われます。
 $('saveWords').onclick = () => {
-  words = $('words').value;
-  try { localStorage.setItem(KEY, words); $('saved').textContent = '保存しました'; } catch { $('saved').textContent = '保存できない設定のため、今回だけ表示します'; }
   verse();
 };
 
