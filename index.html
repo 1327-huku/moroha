@@ -791,6 +791,10 @@
     @keyframes verseIn { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
 
     .panel { width: 100%; background: rgba(10,10,12,.7); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 10px 12px; text-align: left; font-size: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    
+    /* 非表示にする要素 */
+    .panel.file-upload-panel { display: none; }
+    
     .panel input[type=file] { width: 100%; margin-top: 6px; color: #fff; font-size: 12px; }
     .panel summary { cursor: pointer; }
     .panel textarea { width: 100%; height: 120px; margin-top: 8px; padding: 8px; background: #0b0b0d; color: #fff; border: 1px solid #555; font: inherit; user-select: text; -webkit-user-select: text; }
@@ -814,15 +818,15 @@
         <h1>MOROHA</h1>
         <p>一音の衝動から、魂の楽曲を撃ち抜け。</p>
       </div>
-      <div class="panel">
+      <div class="panel file-upload-panel">
         曲の音声ファイルをまとめて選択（どこにも送信されません）
         <input type="file" id="files" accept="audio/*" multiple>
         <div id="info"></div>
       </div>
       <div class="counts" id="counts">
-        <button data-v="10" class="active">10問</button><button data-v="20">20問</button><button data-v="999">全曲</button>
+        <button data-v="10" class="active">10問</button><button data-v="20">20問</button><button data-v="34">全曲</button>
       </div>
-      <button id="startBtn" class="btn-primary-action" disabled>挑戦を始める</button>
+      <button id="startBtn" class="btn-primary-action">挑戦を始める</button>
       <details class="panel">
         <summary>胸に刻む言葉を設定する</summary>
         <textarea id="words" placeholder="1行に1つ。改行したい所は / 、最後に ｜曲名&#10;例）今日も一歩ずつ / 前へ｜曲名"></textarea>
@@ -904,11 +908,31 @@ setInterval(() => {
   slides[slide].classList.add('active');
 }, 10000);
 
+// 内蔵するMOROHAの名言リスト（デフォルト）
+const DEFAULT_QUOTES = `真っ暗闇の未来に描き殴る蛍光ペンを求めて / 半径0mの世界を変える｜革命
+悔しさや悲しみ恥ずかしさに / お前が負けてもいい理由などない｜革命
+他人の名言 全部 綺麗事 / 自分の宣言だけが本物｜宿命
+覚悟があれば足下が道だ｜宿命
+問題は君が普通で終わっていいかって事さ｜夜に数えて
+天下一への近道は地道｜一文銭
+輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く / 悔しいならやって見せろと自分 自分なんかとそれ押し込める自分｜ハダ色の日々
+金がなくたって心は錦だ / それを言ったのはどこの金持ちだ｜米
+小銭掴んで殴り込む明日｜米
+勝ち負けで言えば負けばかり / それでも続けてきた日々だ｜三文銭
+明日やろうは馬鹿野郎 そんな言葉は何度も聞いた / だけど俺は弱えから 今日も明日やろうって思っちまうんだ｜tomorrow
+アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに / 塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ｜ハダ色の日々
+俺は弱い すぐに調子乗る / それでも 愛された記憶だけは片時も離さない｜五文銭
+一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う / そんな君との一生が俺のお願い｜ネクター
+夢を諦めた奴の分まで なんて言わねえ / そいつの夢はそいつだけのもの｜やめるなら今だ`;
+
 // 一言（入力した内容はこの端末のブラウザにだけ保存）
 const KEY = 'quizWords';
 let words = '';
-try { words = localStorage.getItem(KEY) || ''; } catch {}
+try { words = localStorage.getItem(KEY); } catch {}
+if (!words) words = DEFAULT_QUOTES; // デフォルト名言を初期セット
+
 $('words').value = words;
+
 function verse(avoid) {
   const list = words.split('\n').map(l => l.split(/[｜|]/)).filter(([t, s]) => t.trim() && (!avoid || (s || '').trim() !== avoid));
   const [text = '', song = ''] = list.length ? list[Math.random() * list.length | 0] : [];
@@ -925,15 +949,54 @@ $('saveWords').onclick = () => {
   verse();
 };
 
+// サーバー・ローカル環境にある音声ファイルリスト（内蔵）
+const TRACKS_INFO = [
+  { title: "バトル鉛筆", files: ["01_バトル鉛筆=ばとるえんぴつ.mp3"] },
+  { title: "新約「償い」", files: ["02_新約「償い」=しんやくつぐない=償い=つぐない.mp3", "02_新約「償い」=しんやく「つぐない」=償い=つぐない.mp3"] },
+  { title: "GOLD", files: ["03_GOLD=ゴールド.mp3"] },
+  { title: "二文銭", files: ["04_二文銭=にもんせん.mp3"] },
+  { title: "黙闘", files: ["05_黙闘=もくとう.mp3"] },
+  { title: "0G", files: ["06_0G=OG.mp3"] },
+  { title: "エリザベス", files: ["07_エリザベス.mp3"] },
+  { title: "四文銭", files: ["08_四文銭=しもんせん=よんもんせん.mp3"] },
+  { title: "スタミナ太郎", files: ["09_スタミナ太郎=すたみなたろう.mp3"] },
+  { title: "行くぞ", files: ["10_行くぞ=いくぞ.mp3"] },
+  { title: "一文銭", files: ["11_一文銭=いちもんせん.mp3"] },
+  { title: "ストロンガー", files: ["12_ストロンガー.mp3"] },
+  { title: "VS", files: ["13_VS=バーサス.mp3"] },
+  { title: "六文銭", files: ["14_六文銭=ろくもんせん.mp3"] },
+  { title: "YES MUSIC, YES LIFE.", files: ["15_YES MUSIC, YES LIFE.=イエスミュージックイエスライフ.mp3"] },
+  { title: "やめるなら今だ", files: ["16_やめるなら今だ=やめるならいまだ.mp3"] },
+  { title: "恩学", files: ["17_恩学=おんがく.mp3"] },
+  { title: "tomorrow", files: ["18_tomorrow=トゥモロー.mp3"] },
+  { title: "上京タワー", files: ["19_上京タワー=じょうきょうタワー.mp3"] },
+  { title: "Brother", files: ["20_Brother=ブラザー.mp3"] },
+  { title: "ネクター", files: ["21_ネクター.mp3"] },
+  { title: "今、偽善者の先頭で", files: ["22_今、偽善者の先頭で=いまぎぜんしゃのせんとうで.mp3", "22_今、偽善者の先頭で=いま、ぎぜんしゃのせんとうで.mp3"] },
+  { title: "スペシャル", files: ["23_スペシャル.mp3"] },
+  { title: "それいけ！フライヤーマン", files: ["24_それいけ！フライヤーマン=それいけフライヤーマン.mp3", "24_それいけ！フライヤーマン=それいけ！フライヤーマン.mp3"] },
+  { title: "燦美歌", files: ["25_燦美歌=さんびか.mp3"] },
+  { title: "主題歌", files: ["26_主題歌=しゅだいか.mp3"] },
+  { title: "ハダ色の日々", files: ["27_ハダ色の日々=はだいろのひび.mp3"] },
+  { title: "Salad bowl", files: ["28_Salad bowl=サラダボウル.mp3"] },
+  { title: "宿命", files: ["29_宿命=しゅくめい.mp3"] },
+  { title: "あいしてる", files: ["30_あいしてる=愛してる.mp3"] },
+  { title: "夜に数えて", files: ["31_夜に数えて=よるにかぞえて.mp3"] },
+  { title: "俺が俺で俺だ", files: ["32_俺が俺で俺だ=おれがおれでおれだ.mp3"] },
+  { title: "米", files: ["33_米=こめ.mp3"] },
+  { title: "げこくのジョー", files: ["34_げこくのジョー.mp3"] }
+];
+
 // 曲
-let tracks = [], deck = [], missed = [], count = 10, i = 0, score = 0, streak = 0, best = 0, right = 0, history = [];
+let tracks = TRACKS_INFO, deck = [], missed = [], count = 10, i = 0, score = 0, streak = 0, best = 0, right = 0, history = [];
 let ctx, analyser, source, buffer, used = -1, picked = 0, answered = false, serial = 0, anim;
-$('files').onchange = e => {
-  tracks = [...e.target.files].map(file => ({ file, title: file.name.normalize('NFC').replace(/\.[^.]+$/, '').replace(/^\d+[_\- .]+/, '').split('=')[0] }));
-  const n = new Set(tracks.map(t => t.title)).size;
-  $('info').textContent = n < 2 ? '2曲以上を選んでください' : `${tracks.length}曲を読み込みました`;
-  $('startBtn').disabled = n < 2;
-};
+const fallbackAudio = new Audio();
+fallbackAudio.preload = "auto";
+fallbackAudio.volume = 1.0;
+
+// ファイル選択は非表示にしたので、開始ボタンは最初から有効
+$('startBtn').disabled = false;
+
 $('counts').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   count = +b.dataset.v;
@@ -946,40 +1009,189 @@ function audio() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     analyser = ctx.createAnalyser(); analyser.fftSize = 128; analyser.connect(ctx.destination);
   }
-  ctx.resume();
+  if (ctx.state === "suspended") ctx.resume();
 }
 
-const DUR = [[0.3, 100, '一音目'], [1, 70, '1秒'], [2, 50, '2秒'], [3, 30, '3秒']];
+async function loadTrackBuffer(track) {
+  if (track.audioBuffer) return track.audioBuffer;
+  const candidates = [];
+  for (const f of track.files) {
+    const nfc = f.normalize("NFC");
+    const nfd = f.normalize("NFD");
+    candidates.push(encodeURIComponent(nfc));
+    if (nfd !== nfc) candidates.push(encodeURIComponent(nfd));
+  }
+  if (location.protocol === "file:" || !ctx) {
+    track.resolvedUrl = candidates[0];
+    return null;
+  }
+  audio();
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const arrayBuffer = await res.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arrayBuffer);
+      track.audioBuffer = decoded;
+      track.resolvedUrl = url;
+      return decoded;
+    } catch (e) {}
+  }
+  track.resolvedUrl = candidates[0];
+  return null;
+}
+
+
+const DUR = [[0.25, 100, '一音目'], [1, 70, '1秒'], [2, 50, '2秒'], [3, 30, '3秒']];
 const durBtns = [...document.querySelectorAll('.dur-btn')], disc = $('discWrapper'), ring = $('ring'), C = 2 * Math.PI * 62;
 $('tickRing').innerHTML = Array.from({ length: 60 }, (_, k) => `<line x1="80" y1="6" x2="80" y2="2" stroke="rgba(255,255,255,.6)" stroke-width="1.4" transform="rotate(${k * 6} 80 80)"/>`).join('');
 const ticks = [...$('tickRing').children], levels = new Uint8Array(64);
 
+let playAnimFrame = null;
+let playStartTime = 0;
+let isPlayingNow = false;
+let targetPlaySeconds = 0.25;
+
 function stop() {
-  cancelAnimationFrame(anim);
-  if (source) { source.onended = null; try { source.stop(); } catch {} source = null; }
+  if (playAnimFrame) {
+    cancelAnimationFrame(playAnimFrame);
+    playAnimFrame = null;
+  }
+  if (source) {
+    try {
+      source.onended = null;
+      source.stop(0);
+      source.disconnect();
+    } catch (e) {}
+    source = null;
+  }
+  if (!fallbackAudio.paused) fallbackAudio.pause();
+  isPlayingNow = false;
   disc.classList.remove('playing');
   ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
   ticks.forEach(t => t.setAttribute('y2', 2));
 }
-function play(sec) {
-  if (!buffer) return;
-  audio(); stop();
-  const d = Math.min(sec, buffer.duration), gain = ctx.createGain(), t0 = ctx.currentTime;
-  gain.gain.setValueAtTime(1, t0); gain.gain.setValueAtTime(1, t0 + d - 0.02); gain.gain.linearRampToValueAtTime(0, t0 + d);
-  source = ctx.createBufferSource(); source.buffer = buffer; source.connect(gain); gain.connect(analyser);
-  source.onended = stop; source.start(t0, 0, d);
-  disc.classList.add('playing');
-  const tick = () => {
-    ring.style.strokeDashoffset = C * (1 - Math.min((ctx.currentTime - t0) / d, 1));
-    analyser.getByteFrequencyData(levels);
-    ticks.forEach((t, k) => t.setAttribute('y2', 2 - (levels[k < 30 ? k : 59 - k] / 255) ** 2 * 22));
-    anim = requestAnimationFrame(tick);
+
+function playSnippetFromZero(sec) {
+  stop();
+  audio();
+  targetPlaySeconds = sec;
+
+  if (buffer && ctx) {
+    const playDuration = Math.min(sec, buffer.duration);
+    const gain = ctx.createGain();
+    const t0 = ctx.currentTime;
+    
+    gain.gain.setValueAtTime(1, t0);
+    gain.gain.setValueAtTime(1, Math.max(t0, t0 + playDuration - 0.02));
+    gain.gain.linearRampToValueAtTime(0, t0 + playDuration);
+
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(gain);
+    gain.connect(analyser);
+    
+    isPlayingNow = true;
+    disc.classList.add('playing');
+    playStartTime = performance.now();
+
+    source.onended = stop;
+    source.start(t0, 0, playDuration);
+
+    const tick = (now) => {
+      if (!isPlayingNow) return;
+      const elapsed = (now - playStartTime) / 1000;
+      const ratio = Math.min(elapsed / playDuration, 1);
+      ring.style.strokeDashoffset = C * (1 - ratio);
+      
+      analyser.getByteFrequencyData(levels);
+      ticks.forEach((t, k) => t.setAttribute('y2', 2 - (levels[k < 30 ? k : 59 - k] / 255) ** 2 * 22));
+      
+      if (elapsed < playDuration) playAnimFrame = requestAnimationFrame(tick);
+    };
+    tick();
+    return;
+  }
+
+  // Fallback for file:// protocol or iOS blocked buffer
+  const startFallback = () => {
+    fallbackAudio.play().then(() => {
+      isPlayingNow = true;
+      disc.classList.add("playing");
+      playStartTime = performance.now();
+      const tick = (now) => {
+        if (!isPlayingNow) return;
+        const elapsed = (now - playStartTime) / 1000;
+        const ratio = Math.min(elapsed / targetPlaySeconds, 1);
+        ring.style.strokeDashoffset = C * (1 - ratio);
+        if (elapsed >= targetPlaySeconds) {
+          stop();
+          return;
+        }
+        playAnimFrame = requestAnimationFrame(tick);
+      };
+      playAnimFrame = requestAnimationFrame(tick);
+    }).catch(() => {
+      disc.classList.remove("playing");
+    });
   };
-  tick();
+
+  if (fallbackAudio.src) {
+    if (Math.abs(fallbackAudio.currentTime) < 0.01) {
+      startFallback();
+    } else {
+      const onSeeked = () => {
+        fallbackAudio.removeEventListener("seeked", onSeeked);
+        startFallback();
+      };
+      fallbackAudio.addEventListener("seeked", onSeeked);
+      fallbackAudio.currentTime = 0;
+    }
+  }
 }
+
+function play(sec) {
+  playSnippetFromZero(sec);
+}
+
+function toggleFullPlayback() {
+  if (isPlayingNow) {
+    stop();
+    return;
+  }
+  audio();
+  if (buffer && ctx) {
+    source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(analyser);
+    isPlayingNow = true;
+    disc.classList.add("playing");
+    ring.style.strokeDashoffset = 0;
+    source.onended = stop;
+    source.start(0, 0);
+    
+    const tick = () => {
+      if (!isPlayingNow) return;
+      analyser.getByteFrequencyData(levels);
+      ticks.forEach((t, k) => t.setAttribute('y2', 2 - (levels[k < 30 ? k : 59 - k] / 255) ** 2 * 22));
+      playAnimFrame = requestAnimationFrame(tick);
+    };
+    tick();
+    return;
+  }
+  if (fallbackAudio.src) {
+    fallbackAudio.currentTime = 0;
+    fallbackAudio.play().then(() => {
+      isPlayingNow = true;
+      disc.classList.add("playing");
+      ring.style.strokeDashoffset = 0;
+    }).catch(() => {});
+  }
+}
+
+
 function listen(idx) {
   picked = idx;
-  if (!buffer) return;
   if (!answered) {
     used = Math.max(used, idx);
     [...$('choicesGrid').children].forEach(b => b.disabled = false);
@@ -988,7 +1200,7 @@ function listen(idx) {
   play(DUR[idx][0]);
 }
 durBtns.forEach((b, k) => b.onclick = () => listen(k));
-disc.onclick = () => { if (answered) { source ? stop() : play(999); } else listen(picked); };
+disc.onclick = () => { if (answered) { toggleFullPlayback(); } else listen(picked); };
 
 function show(name) {
   $('startScreen').style.display = name === 'start' ? 'flex' : 'none';
@@ -1013,6 +1225,8 @@ async function question() {
   $('progressFill').style.width = `${(i + 1) / deck.length * 100}%`;
   durBtns.forEach((b, k) => { b.classList.remove('used'); b.classList.toggle('active', k === 0); });
   hud(); verse(track.title);
+  
+  // 選択肢作成
   const others = shuffle([...new Set(tracks.map(t => t.title))].filter(t => t !== track.title)).slice(0, 9);
   $('choicesGrid').replaceChildren(...shuffle([track.title, ...others]).map(title => {
     const b = document.createElement('button');
@@ -1020,14 +1234,22 @@ async function question() {
     b.onclick = () => answer(title, b);
     return b;
   }));
-  try {
-    const decoded = await ctx.decodeAudioData(await track.file.arrayBuffer());
-    if (me !== serial) return;
-    buffer = decoded; listen(0);
-  } catch {
-    if (me !== serial) return;
-    $('resultStatus').textContent = '読み込めませんでした'; $('resultSong').textContent = track.file.name;
-    $('nextBtn').textContent = '次へ →'; $('nextBar').classList.add('visible');
+
+  // 音声ファイルの読み込み
+  const loadedBuffer = await loadTrackBuffer(track);
+  if (me !== serial) return; 
+
+  buffer = loadedBuffer;
+  if (!loadedBuffer && track.resolvedUrl) {
+      fallbackAudio.src = track.resolvedUrl;
+      fallbackAudio.load();
+  }
+
+  listen(0);
+
+  // 次の問題を先読み
+  if (i + 1 < deck.length) {
+    loadTrackBuffer(deck[i + 1]).catch(() => {});
   }
 }
 function answer(title, btn) {
@@ -1069,6 +1291,7 @@ $('startBtn').onclick = $('retryBtn').onclick = fresh;
 $('missBtn').onclick = () => begin(shuffle(missed));
 $('homeBtn').onclick = () => { show('start'); verse(); };
 $('nextBtn').onclick = () => { if (++i < deck.length) { scrollTo(0, 0); question(); } else results(); };
+
 verse();
 </script>
 </body>
