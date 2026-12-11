@@ -984,32 +984,21 @@
     // 名言データ
     // =========================================================================
     const QUOTES = [
-      { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて
-半径0mの世界を変える", song: "革命", type: "resolve" },
-      { text: "悔しさや悲しみ恥ずかしさに
-お前が負けてもいい理由などない", song: "革命", type: "resolve" },
-      { text: "他人の名言 全部 綺麗事
-自分の宣言だけが本物", song: "宿命", type: "resolve" },
+      { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命", type: "resolve" },
+      { text: "悔しさや悲しみ恥ずかしさに\nお前が負けてもいい理由などない", song: "革命", type: "resolve" },
+      { text: "他人の名言 全部 綺麗事\n自分の宣言だけが本物", song: "宿命", type: "resolve" },
       { text: "覚悟があれば足下が道だ", song: "宿命", type: "resolve" },
       { text: "問題は君が普通で終わっていいかって事さ", song: "夜に数えて", type: "resolve" },
       { text: "天下一への近道は地道", song: "一文銭", type: "resolve" },
-      { text: "輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く
-悔しいならやって見せろと自分 自分なんかとそれ押し込める自分", song: "ハダ色の日々", type: "resolve" },
-      { text: "金がなくたって心は錦だ
-それを言ったのはどこの金持ちだ", song: "米", type: "reality" },
+      { text: "輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く\n悔しいならやって見せろと自分 自分なんかとそれ押し込める自分", song: "ハダ色の日々", type: "resolve" },
+      { text: "金がなくたって心は錦だ\nそれを言ったのはどこの金持ちだ", song: "米", type: "reality" },
       { text: "小銭掴んで殴り込む明日", song: "米", type: "reality" },
-      { text: "勝ち負けで言えば負けばかり
-それでも続けてきた日々だ", song: "三文銭", type: "reality" },
-      { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた
-だけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow", type: "reality" },
-      { text: "アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに
-塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ", song: "ハダ色の日々", type: "reality" },
-      { text: "俺は弱い すぐに調子乗る
-それでも 愛された記憶だけは片時も離さない", song: "五文銭", type: "love" },
-      { text: "一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う
-そんな君との一生が俺のお願い", song: "ネクター", type: "love" },
-      { text: "夢を諦めた奴の分まで なんて言わねえ
-そいつの夢はそいつだけのもの", song: "やめるなら今だ", type: "love" }
+      { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭", type: "reality" },
+      { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow", type: "reality" },
+      { text: "アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに\n塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ", song: "ハダ色の日々", type: "reality" },
+      { text: "俺は弱い すぐに調子乗る\nそれでも 愛された記憶だけは片時も離さない", song: "五文銭", type: "love" },
+      { text: "一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う\nそんな君との一生が俺のお願い", song: "ネクター", type: "love" },
+      { text: "夢を諦めた奴の分まで なんて言わねえ\nそいつの夢はそいつだけのもの", song: "やめるなら今だ", type: "love" }
     ];
 
     function getRandomQuote(typeFilter = null) {
@@ -1023,8 +1012,7 @@
       el.offsetHeight; /* trigger reflow */
       el.style.animation = null;
       
-      const formattedText = quoteObj.text.replace(/
-/g, '<br>');
+      const formattedText = quoteObj.text.replace(/\n/g, '<br>');
       el.innerHTML = `
         <div class="quote-text">「${formattedText}」</div>
         <div class="quote-song">— 『${quoteObj.song}』</div>
@@ -1435,16 +1423,13 @@
 
       let resultQuoteObj;
       if (score >= 900) {
-        resultQuoteObj = { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて
-半径0mの世界を変える", song: "革命" };
+        resultQuoteObj = { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命" };
       } else if (score >= 700) {
         resultQuoteObj = { text: "覚悟があれば足下が道だ", song: "宿命" };
       } else if (score >= 400) {
-        resultQuoteObj = { text: "勝ち負けで言えば負けばかり
-それでも続けてきた日々だ", song: "三文銭" };
+        resultQuoteObj = { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭" };
       } else {
-        resultQuoteObj = { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた
-だけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow" };
+        resultQuoteObj = { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow" };
       }
       
       renderQuote('resultQuote', resultQuoteObj);
