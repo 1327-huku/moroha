@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MOROHA — イントロクイズ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Shippori+Mincho:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #070606;
+      --bg-surface: #110e0e;
+      --bg-card: rgba(22, 18, 18, 0.86);
+      --bg-card-hover: rgba(34, 27, 27, 0.95);
+      --crimson: #a81c22;
+      --crimson-bright: #d6282f;
+      --crimson-deep: #5e0d11;
+      --gold: #c9a659;
+      --gold-light: #e7cf8e;
+      --gold-dim: rgba(201, 166, 89, 0.28);
+      --gold-border: rgba(201, 166, 89, 0.42);
+      --ivory: #f4efe6;
+      --ivory-muted: #b8afa2;
+      --text-dim: #736b62;
+      --serif-jp: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+      --serif-en: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--ivory);
+      font-family: var(--serif-jp);
+      overflow-x: hidden;
+    }
+
+    /* 背景：漆黒×深紅のシアターライティング＆微細グレイン */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(145, 22, 28, 0.24) 0%, rgba(45, 10, 12, 0.14) 38%, rgba(7, 6, 6, 0.98) 78%),
+        repeating-conic-gradient(from 0deg at 50% 38%, rgba(255, 255, 255, 0.015) 0deg 3deg, transparent 3deg 9deg);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.92);
+    }
+
+    .app-shell {
+      max-width: 520px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 10px) + 10px) 14px calc(env(safe-area-inset-bottom, 12px) + 12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ==================== スタート画面 ==================== */
+    .start-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+      gap: 28px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .brand-emblem {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #1c1414 0%, #0b0909 75%);
+      box-shadow:
+        0 0 40px rgba(168, 28, 34, 0.35),
+        inset 0 0 24px rgba(201, 166, 89, 0.12);
+    }
+
+    .brand-emblem::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(201, 166, 89, 0.45);
+    }
+
+    .brand-emblem svg {
+      width: 38px;
+      height: 38px;
+      fill: var(--crimson-bright);
+      margin-left: 4px;
+      filter: drop-shadow(0 0 12px rgba(214, 40, 47, 0.6));
+    }
+
+    .title-group .sub-label {
+      font-family: var(--serif-en);
+      letter-spacing: 0.36em;
+      font-size: 12px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .title-group h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      background: linear-gradient(180deg, #fffdf9 0%, #d8cbb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+      margin-bottom: 8px;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--ivory-muted);
+      letter-spacing: 0.08em;
+      line-height: 1.7;
+    }
+
+    .rule-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(26, 21, 21, 0.85), rgba(14, 11, 11, 0.92));
+      border: 1px solid var(--gold-dim);
+      padding: 16px 18px;
+      text-align: left;
+      position: relative;
+    }
+
+    .rule-card::before, .rule-card::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-color: var(--gold);
+      border-style: solid;
+    }
+    .rule-card::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .rule-card::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+    .rule-row:last-child { border-bottom: none; }
+    .rule-row span:first-child { color: var(--ivory-muted); }
+    .rule-row span:last-child { color: var(--gold-light); font-weight: 600; letter-spacing: 0.05em; }
+
+    .btn-primary-gold {
+      width: 100%;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #b81d24 0%, #7d1116 100%);
+      border: 1px solid var(--gold-border);
+      color: var(--ivory);
+      font-family: var(--serif-jp);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(168, 28, 34, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary-gold:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary-gold:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* ==================== クイズ画面 ==================== */
+    .quiz-screen {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .quiz-screen.active {
+      display: flex;
+    }
+
+    /* 1. トップステータス */
+    .hud-header {
+      padding-top: 2px;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: end;
+      padding-bottom: 8px;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .hud-item.left { align-items: flex-start; }
+    .hud-item.center { align-items: center; }
+    .hud-item.right { align-items: flex-end; }
+
+    .hud-label {
+      font-size: 10px;
+      color: var(--ivory-muted);
+      letter-spacing: 0.14em;
+      margin-bottom: 2px;
+    }
+
+    .hud-value {
+      font-family: var(--serif-en);
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ivory);
+      letter-spacing: 0.02em;
+    }
+
+    .hud-value .denom {
+      font-size: 18px;
+      color: var(--ivory-muted);
+      font-weight: 500;
+    }
+
+    .hud-value.gold-glow {
+      background: linear-gradient(180deg, #fff5d6 0%, #c9a659 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--crimson-bright), var(--gold));
+      box-shadow: 0 0 8px var(--gold);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 2. 長さ選択タブ（一問ごとに切り替え可能） */
+    .duration-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .dur-btn {
+      background: rgba(18, 14, 14, 0.85);
+      border: 1px solid rgba(201, 166, 89, 0.22);
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.22s ease;
+    }
+
+    .dur-btn .dur-title {
+      font-family: var(--serif-jp);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ivory-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .dur-btn .dur-pts {
+      font-family: var(--serif-jp);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .dur-btn.active {
+      background: linear-gradient(180deg, #faf6ee 0%, #ebe3d5 100%);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 18px rgba(201, 166, 89, 0.25), inset 0 -2px 0 var(--crimson);
+      transform: translateY(-1px);
+    }
+
+    .dur-btn.active .dur-title {
+      color: #141010;
+    }
+
+    .dur-btn.active .dur-pts {
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .dur-btn.used:not(.active) {
+      border-color: rgba(201, 166, 89, 0.38);
+    }
+    .dur-btn.used:not(.active) .dur-title {
+      color: var(--ivory);
+    }
+
+    /* 3. 中央・レコード型オーディオプレイヤー（音量UIなし） */
+    .player-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      position: relative;
+    }
+
+    .disc-wrapper {
+      position: relative;
+      width: 158px;
+      height: 158px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 外周の真鍮・ゴールド目盛りリング */
+    .tick-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .disc-wrapper.playing .tick-ring {
+      animation: slowSpin 16s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 再生進捗SVGリング */
+    .progress-ring {
+      position: absolute;
+      inset: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: rgba(168, 28, 34, 0.32);
+      stroke-width: 4;
+    }
+
+    .progress-ring-bar {
+      fill: none;
+      stroke: var(--crimson-bright);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 402;
+      stroke-dashoffset: 402;
+      filter: drop-shadow(0 0 6px rgba(214, 40, 47, 0.8));
+    }
+
+    /* 中央ボタン本体（高級象牙×深紅ベゼル） */
+    .play-core {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fffdf8 0%, #ede4d5 75%, #d6cab6 100%);
+      border: 5px solid var(--crimson);
+      box-shadow:
+        0 0 0 1px var(--gold-border),
+        0 12px 30px rgba(0, 0, 0, 0.85),
+        0 0 36px rgba(168, 28, 34, 0.35),
+        inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .disc-wrapper:active .play-core {
+      transform: scale(0.95);
+    }
+
+    .disc-wrapper.playing .play-core {
+      box-shadow:
+        0 0 0 1px var(--gold-light),
+        0 0 42px rgba(214, 40, 47, 0.65),
+        inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .play-icon {
+      width: 30px;
+      height: 30px;
+      fill: var(--crimson);
+      margin-left: 4px;
+      filter: drop-shadow(0 2px 4px rgba(168, 28, 34, 0.25));
+    }
+
+    /* 波形バー（再生中のみ躍動） */
+    .eq-bars {
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 26px;
+    }
+
+    .disc-wrapper.playing .play-icon {
+      display: none;
+    }
+
+    .disc-wrapper.playing .eq-bars {
+      display: flex;
+    }
+
+    .eq-bar {
+      width: 3.5px;
+      background: var(--crimson);
+      border-radius: 2px;
+      animation: eqPulse 0.45s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(1) { height: 10px; animation-delay: 0.0s; }
+    .eq-bar:nth-child(2) { height: 22px; animation-delay: 0.12s; }
+    .eq-bar:nth-child(3) { height: 15px; animation-delay: 0.24s; }
+    .eq-bar:nth-child(4) { height: 24px; animation-delay: 0.08s; }
+    .eq-bar:nth-child(5) { height: 12px; animation-delay: 0.18s; }
+
+    @keyframes eqPulse {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1); }
+    }
+
+    .player-caption {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--ivory-muted);
+      letter-spacing: 0.1em;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .player-caption .highlight {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* 4. 選択肢10個グリッド（2列 × 5行） */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .choice-btn {
+      min-height: 46px;
+      padding: 7px 10px 7px 12px;
+      background: linear-gradient(180deg, rgba(24, 19, 19, 0.92) 0%, rgba(14, 11, 11, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-left: 2px solid rgba(201, 166, 89, 0.25);
+      color: var(--ivory);
+      font-family: var(--serif-jp);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.28;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+      word-break: break-word;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--gold-border);
+      background: var(--bg-card-hover);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    /* 正解のスタイル（1枚目の象牙色＋左アクセントを高級昇華） */
+    .choice-btn.correct {
+      background: linear-gradient(180deg, #fbf7f0 0%, #ece3d3 100%);
+      border-color: var(--gold-light);
+      border-left: 4px solid #d97706;
+      color: #141010;
+      font-weight: 800;
+      box-shadow: 0 4px 20px rgba(231, 207, 142, 0.28);
+    }
+
+    /* 不正解（ユーザーが誤って選んだボタン） */
+    .choice-btn.wrong {
+      background: linear-gradient(180deg, #8c161c 0%, #5e0d11 100%);
+      border-color: #d6282f;
+      border-left: 4px solid #ff6b6b;
+      color: #fff5f5;
+      box-shadow: 0 4px 16px rgba(168, 28, 34, 0.45);
+    }
+
+    /* 解答後の他選択肢（控えめに沈める） */
+    .choice-btn.dimmed {
+      opacity: 0.42;
+    }
+
+    /* 解答後の次へバー */
+    .next-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(20, 16, 16, 0.95);
+      border: 1px solid var(--gold-border);
+      animation: slideUp 0.22s ease;
+    }
+
+    .next-bar.visible {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .result-badge .status-text {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .result-badge .status-text.ok { color: var(--gold-light); }
+    .result-badge .status-text.ng { color: #f2646a; }
+
+    .result-badge .song-sub {
+      font-size: 11px;
+      color: var(--ivory-muted);
+    }
+
+    .btn-next {
+      padding: 10px 18px;
+      background: linear-gradient(135deg, #b81d24 0%, #7d1116 100%);
+      border: 1px solid var(--gold-border);
+      color: var(--ivory);
+      font-family: var(--serif-jp);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ==================== リザルト画面 ==================== */
+    .result-screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding: 14px 4px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .result-screen.active {
+      display: flex;
+    }
+
+    .result-hero {
+      text-align: center;
+      padding: 22px 16px;
+      background: linear-gradient(180deg, rgba(28, 21, 21, 0.9), rgba(12, 10, 10, 0.96));
+      border: 1px solid var(--gold-border);
+      position: relative;
+    }
+
+    .result-rank-label {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      margin-bottom: 6px;
+    }
+
+    .result-rank-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      margin-bottom: 14px;
+    }
+
+    .result-score-box {
+      font-family: var(--serif-en);
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(180deg, #fff7df 0%, #c9a659 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .result-score-max {
+      font-size: 12px;
+      color: var(--ivory-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(201, 166, 89, 0.2);
+    }
+
+    .stat-cell span:first-child {
+      display: block;
+      font-size: 11px;
+      color: var(--ivory-muted);
+    }
+
+    .stat-cell span:last-child {
+      font-family: var(--serif-en);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ivory);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 36dvh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(20, 16, 16, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12.5px;
+    }
+
+    .history-item.ok { border-left: 3px solid var(--gold); }
+    .history-item.ng { border-left: 3px solid var(--crimson-bright); }
+
+    .history-title {
+      color: var(--ivory);
+      font-weight: 600;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: var(--ivory-muted);
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== スタート画面 ==================== -->
+    <section id="startScreen" class="start-screen">
+      <div class="brand-emblem">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="title-group">
+        <div class="sub-label">Acoustic Rap Intro Challenge</div>
+        <h1>MOROHA</h1>
+        <p>一音の衝動から魂の楽曲を見抜け。<br>迷った時は秒数を延ばして聴き直すことができる。</p>
+      </div>
+      <div class="rule-card">
+        <div class="rule-row"><span>出題数 / 選択肢</span><span>全10問 ・ 10択</span></div>
+        <div class="rule-row"><span>一音目（0.22秒）</span><span>100点</span></div>
+        <div class="rule-row"><span>1秒 / 2秒 / 3秒</span><span>70点 / 50点 / 30点</span></div>
+      </div>
+      <button id="startBtn" class="btn-primary-gold">挑戦を始める</button>
+    </section>
+
+    <!-- ==================== クイズ画面 ==================== -->
+    <main id="quizScreen" class="quiz-screen">
+      <!-- 上部ステータス -->
+      <header class="hud-header">
+        <div class="hud-grid">
+          <div class="hud-item left">
+            <span class="hud-label">問</span>
+            <div class="hud-value"><span id="qNum">1</span><span class="denom">/10</span></div>
+          </div>
+          <div class="hud-item center">
+            <span class="hud-label">連続正解</span>
+            <div id="streakVal" class="hud-value">0</div>
+          </div>
+          <div class="hud-item right">
+            <span class="hud-label">得点</span>
+            <div id="scoreVal" class="hud-value gold-glow">0</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </header>
+
+      <!-- 一問ごとの長さ選択（4段階） -->
+      <div class="duration-grid" id="durationGrid">
+        <button class="dur-btn active" data-index="0">
+          <span class="dur-title">一音目</span>
+          <span class="dur-pts">100点</span>
+        </button>
+        <button class="dur-btn" data-index="1">
+          <span class="dur-title">1秒</span>
+          <span class="dur-pts">70点</span>
+        </button>
+        <button class="dur-btn" data-index="2">
+          <span class="dur-title">2秒</span>
+          <span class="dur-pts">50点</span>
+        </button>
+        <button class="dur-btn" data-index="3">
+          <span class="dur-title">3秒</span>
+          <span class="dur-pts">30点</span>
+        </button>
+      </div>
+
+      <!-- 中央レコード再生ボタン（音量UIなし） -->
+      <div class="player-stage">
+        <div id="discWrapper" class="disc-wrapper" role="button" aria-label="再生">
+          <svg id="tickRing" class="tick-ring" viewBox="0 0 160 160"></svg>
+          <svg class="progress-ring" viewBox="0 0 140 140">
+            <circle class="progress-ring-bg" cx="70" cy="70" r="64"></circle>
+            <circle id="progressRingBar" class="progress-ring-bar" cx="70" cy="70" r="64"></circle>
+          </svg>
+          <div class="play-core">
+            <svg class="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <div class="eq-bars">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div id="playerCaption" class="player-caption">
+          タップで再聴 ／ 分からなければ上の秒数を延長
+        </div>
+      </div>
+
+      <!-- 10択ボタン -->
+      <div id="choicesGrid" class="choices-grid"></div>
+
+      <!-- 解答後ナビゲーションバー -->
+      <div id="nextBar" class="next-bar">
+        <div class="result-badge">
+          <span id="resultStatus" class="status-text ok">正解 +100点</span>
+          <span id="resultSongName" class="song-sub"></span>
+        </div>
+        <button id="nextBtn" class="btn-next">次の問題へ →</button>
+      </div>
+    </main>
+
+    <!-- ==================== リザルト画面 ==================== -->
+    <section id="resultScreen" class="result-screen">
+      <div class="result-hero">
+        <div id="rankLabel" class="result-rank-label">RESULT</div>
+        <div id="rankTitle" class="result-rank-title">魂の共鳴者</div>
+        <div id="finalScore" class="result-score-box">0</div>
+        <div class="result-score-max">MAX 1000 POINTS</div>
+        <div class="result-stats">
+          <div class="stat-cell">
+            <span>正解数</span>
+            <span id="finalCorrect">0 / 10</span>
+          </div>
+          <div class="stat-cell">
+            <span>最大連続正解</span>
+            <span id="finalMaxStreak">0</span>
+          </div>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <button id="retryBtn" class="btn-primary-gold">もう一度挑戦する</button>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 楽曲ファイル一覧（リポジトリ内のmp3ファイル名と自動照合します）
+    // 表示名は「番号_」と「=よみがな」を自動で取り除いて綺麗に表示します
+    // =========================================================================
+    const SONG_FILES = [
+      "01_恩学.mp3",
+      "02_奮い立つCDショップにて.mp3",
+      "03_二文銭.mp3",
+      "04_夕暮れ.mp3",
+      "05_三文銭.mp3",
+      "06_Brother.mp3",
+      "07_勝ち負けじゃないと思える所まで俺は勝ちにこだわるよ.mp3",
+      "08_バラ色の日々.mp3",
+      "09_一文銭.mp3",
+      "10_ハザマ.mp3",
+      "11_黙闘.mp3",
+      "12_革命.mp3",
+      "13_四文銭.mp3",
+      "14_明天.mp3",
+      "15_30_20.mp3",
+      "16_tomorrow.mp3",
+      "17_ストロンガー.mp3",
+      "18_上京タワー.mp3",
+      "19_五文銭.mp3",
+      "20_拝啓、MCアフロ様.mp3",
+      "21_やめるなら今だ.mp3",
+      "22_今、偽善者の先頭で.mp3",
+      "23_スペシャル.mp3",
+      "24_それいけ！フライヤーマン.mp3",
+      "25_燦美歌=さんびか.mp3",
+      "26_主題歌=しゅだいか.mp3",
+      "27_ハダ色の日々=はだいろのひび.mp3",
+      "28_Salad bowl=サラダボウル.mp3",
+      "29_宿命=しゅくめい.mp3",
+      "30_あいしてる=愛してる.mp3",
+      "31_夜に数えて=よるにかぞえて.mp3",
+      "32_俺が俺で俺だ=おれがおれでおれだ.mp3",
+      "33_米=こめ.mp3",
+      "34_げこくのジョー.mp3"
+    ];
+
+    // 10択のダミー候補（万が一アップロード曲数が10曲未満でも10択を成立させる予備）
+    const EXTRA_TITLES = [
+      "Brother", "バトル鉛筆", "やめるなら今だ", "VS", "恩学",
+      "三文銭", "四文銭", "五文銭", "二文銭", "一文銭",
+      "革命", "上京タワー", "tomorrow", "ストロンガー", "拝啓、MCアフロ様",
+      "それいけ！フライヤーマン", "俺が俺で俺だ", "げこくのジョー", "スペシャル", "今、偽善者の先頭で"
+    ];
+
+    // 長さモード定義（一問ごとに切り替え可能）
+    const DURATIONS = [
+      { label: "一音目", seconds: 0.22, points: 100 },
+      { label: "1秒",   seconds: 1.00, points: 70 },
+      { label: "2秒",   seconds: 2.00, points: 50 },
+      { label: "3秒",   seconds: 3.00, points: 30 }
+    ];
+
+    const TOTAL_QUESTIONS = 10;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 64; // 402.12
+
+    // ファイル名から綺麗な曲タイトルを抽出
+    function extractCleanTitle(filename) {
+      let name = filename.replace(/\.mp3$/i, "");
+      name = name.replace(/^\d+_/, "");
+      if (name.includes("=")) {
+        name = name.split("=")[0];
+      }
+      return name.trim();
+    }
+
+    // 状態管理
+    let availableTracks = [];
+    let quizDeck = [];
+    let currentIndex = 0;
+    let selectedDurationIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let correctCount = 0;
+    let isAnswered = false;
+    let history = [];
+
+    // オーディオ制御
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.volume = 1.0; // 音量は常に最大（UIなし）
+    let playAnimFrame = null;
+    let playStartTime = 0;
+    let targetPlaySeconds = 0.22;
+    let isFreeListening = false;
+
+    // DOM要素
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const startBtn = document.getElementById("startBtn");
+    const qNumEl = document.getElementById("qNum");
+    const streakValEl = document.getElementById("streakVal");
+    const scoreValEl = document.getElementById("scoreVal");
+    const progressFillEl = document.getElementById("progressFill");
+    const durBtns = Array.from(document.querySelectorAll(".dur-btn"));
+    const discWrapper = document.getElementById("discWrapper");
+    const progressRingBar = document.getElementById("progressRingBar");
+    const playerCaption = document.getElementById("playerCaption");
+    const choicesGrid = document.getElementById("choicesGrid");
+    const nextBar = document.getElementById("nextBar");
+    const resultStatus = document.getElementById("resultStatus");
+    const resultSongName = document.getElementById("resultSongName");
+    const nextBtn = document.getElementById("nextBtn");
+    const retryBtn = document.getElementById("retryBtn");
+
+    // レコード外周の目盛りSVG生成
+    function buildTickRing() {
+      const svg = document.getElementById("tickRing");
+      const totalTicks = 60;
+      const cx = 80, cy = 80;
+      let html = "";
+      for (let i = 0; i < totalTicks; i++) {
+        const angle = (i * 360) / totalTicks;
+        const isMajor = i % 5 === 0;
+        const r1 = isMajor ? 74 : 75.5;
+        const r2 = 79;
+        const stroke = isMajor ? "rgba(231, 207, 142, 0.72)" : "rgba(201, 166, 89, 0.32)";
+        const width = isMajor ? 1.4 : 0.9;
+        html += `<line x1="${cx}" y1="${cy - r1}" x2="${cx}" y2="${cy - r2}" stroke="${stroke}" stroke-width="${width}" transform="rotate(${angle} ${cx} ${cy})" />`;
+      }
+      svg.innerHTML = html;
+    }
+
+    // サーバー上に存在するmp3ファイルを自動検出
+    async function detectAvailableTracks() {
+      const all = SONG_FILES.map(file => ({
+        file,
+        title: extractCleanTitle(file)
+      }));
+
+      // ローカルファイル直接閲覧時はチェックをスキップ
+      if (location.protocol === "file:") {
+        return all;
+      }
+
+      const checks = await Promise.all(
+        all.map(async (track) => {
+          try {
+            const res = await fetch(encodeURI(track.file), { method: "HEAD" });
+            return res.ok ? track : null;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      const valid = checks.filter(Boolean);
+      return valid.length > 0 ? valid : all;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 再生停止処理
+    function stopPlayback() {
+      if (playAnimFrame) {
+        cancelAnimationFrame(playAnimFrame);
+        playAnimFrame = null;
+      }
+      audio.pause();
+      isFreeListening = false;
+      discWrapper.classList.remove("playing");
+      progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE;
+    }
+
+    // 指定秒数だけ頭出し再生
+    function playSnippet(seconds) {
+      stopPlayback();
+      targetPlaySeconds = seconds;
+      audio.currentTime = 0;
+
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          discWrapper.classList.add("playing");
+          playStartTime = performance.now();
+
+          const tick = (now) => {
+            const elapsed = (now - playStartTime) / 1000;
+            const ratio = Math.min(elapsed / targetPlaySeconds, 1);
+            progressRingBar.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+
+            if (elapsed >= targetPlaySeconds) {
+              stopPlayback();
+              audio.currentTime = 0;
+              return;
+            }
+            playAnimFrame = requestAnimationFrame(tick);
+          };
+          playAnimFrame = requestAnimationFrame(tick);
+        }).catch(() => {
+          // 自動再生ブロック時はタップ待ち表示
+          discWrapper.classList.remove("playing");
+        });
+      }
+    }
+
+    // 解答後の自由試聴トグル
+    function toggleFullPlayback() {
+      if (!audio.paused) {
+        stopPlayback();
+        playerCaption.innerHTML = `タップで曲を聴く ／ <span class="highlight">解答確定済み</span>`;
+        return;
+      }
+      isFreeListening = true;
+      audio.play().then(() => {
+        discWrapper.classList.add("playing");
+        progressRingBar.style.strokeDashoffset = 0;
+        playerCaption.innerHTML = `<span class="highlight">再生中...</span>（タップで一時停止）`;
+      }).catch(() => {});
+    }
+
+    // 長さ選択の更新
+    function selectDuration(idx, shouldPlay = true) {
+      if (isAnswered) return;
+      selectedDurationIdx = idx;
+      const d = DURATIONS[idx];
+
+      durBtns.forEach((btn, i) => {
+        btn.classList.toggle("active", i === idx);
+        if (i <= idx) btn.classList.add("used");
+      });
+
+      playerCaption.innerHTML = `現在：<span class="highlight">${d.label}（${d.points}点）</span> ／ 迷ったら右の秒数へ`;
+
+      if (shouldPlay) {
+        playSnippet(d.seconds);
+      }
+    }
+
+    // 10択の選択肢を生成
+    function buildChoices(correctTitle) {
+      const poolSet = new Set([
+        ...availableTracks.map(t => t.title),
+        ...EXTRA_TITLES
+      ]);
+      poolSet.delete(correctTitle);
+
+      const dummies = shuffle(Array.from(poolSet)).slice(0, 9);
+      return shuffle([correctTitle, ...dummies]);
+    }
+
+    // 問題表示
+    function renderQuestion() {
+      stopPlayback();
+      isAnswered = false;
+      nextBar.classList.remove("visible");
+
+      const currentTrack = quizDeck[currentIndex];
+      audio.src = encodeURI(currentTrack.file);
+      audio.load();
+
+      // HUD更新
+      qNumEl.textContent = currentIndex + 1;
+      streakValEl.textContent = streak;
+      streakValEl.classList.toggle("gold-glow", streak >= 2);
+      scoreValEl.textContent = score;
+      progressFillEl.style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+
+      // 長さボタンを初期化（デフォルト：一音目 100点）
+      durBtns.forEach(btn => btn.classList.remove("used", "active"));
+      selectDuration(0, true);
+
+      // 10個の選択肢を描画
+      const options = buildChoices(currentTrack.title);
+      choicesGrid.innerHTML = "";
+      options.forEach(title => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = title;
+        btn.addEventListener("click", () => handleAnswer(title, btn));
+        choicesGrid.appendChild(btn);
+      });
+    }
+
+    // 解答判定
+    function handleAnswer(selectedTitle, clickedBtn) {
+      if (isAnswered) return;
+      isAnswered = true;
+      stopPlayback();
+
+      const currentTrack = quizDeck[currentIndex];
+      const isCorrect = selectedTitle === currentTrack.title;
+      const durInfo = DURATIONS[selectedDurationIdx];
+      const earned = isCorrect ? durInfo.points : 0;
+
+      if (isCorrect) {
+        score += earned;
+        streak += 1;
+        correctCount += 1;
+        if (streak > maxStreak) maxStreak = streak;
+        clickedBtn.classList.add("correct");
+        resultStatus.textContent = `正解 ＋${earned}点（${durInfo.label}）`;
+        resultStatus.className = "status-text ok";
+      } else {
+        streak = 0;
+        clickedBtn.classList.add("wrong");
+        resultStatus.textContent = `不正解`;
+        resultStatus.className = "status-text ng";
+      }
+
+      // 全ボタンの状態更新（正解を強調し、その他を沈める）
+      const allBtns = Array.from(choicesGrid.querySelectorAll(".choice-btn"));
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === currentTrack.title) {
+          btn.classList.add("correct");
+        } else if (btn !== clickedBtn) {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      scoreValEl.textContent = score;
+      streakValEl.textContent = streak;
+      streakValEl.classList.toggle("gold-glow", streak >= 2);
+
+      resultSongName.textContent = `♪ ${currentTrack.title}`;
+      nextBtn.textContent = currentIndex === TOTAL_QUESTIONS - 1 ? "結果を見る →" : "次の問題へ →";
+      nextBar.classList.add("visible");
+
+      history.push({
+        title: currentTrack.title,
+        isCorrect,
+        earned,
+        durationLabel: durInfo.label
+      });
+
+      // 答え合わせとして続きを聴ける状態にする
+      playerCaption.innerHTML = `中央タップで曲を聴く ／ <span class="highlight">正解公開中</span>`;
+    }
+
+    // リザルト表示
+    function showResults() {
+      stopPlayback();
+      quizScreen.classList.remove("active");
+      resultScreen.classList.add("active");
+
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalCorrect").textContent = `${correctCount} / ${TOTAL_QUESTIONS}`;
+      document.getElementById("finalMaxStreak").textContent = maxStreak;
+
+      let rank = "新たなる聴き手";
+      if (score >= 900) rank = "魂の完全共鳴者";
+      else if (score >= 700) rank = "最前列の目撃者";
+      else if (score >= 500) rank = "熱狂のライブハウス常連";
+      else if (score >= 300) rank = "孤高のリスナー";
+      document.getElementById("rankTitle").textContent = rank;
+
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = "";
+      history.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = `history-item ${item.isCorrect ? "ok" : "ng"}`;
+        row.innerHTML = `
+          <span class="history-title">${idx + 1}. ${item.title}</span>
+          <span class="history-meta">${item.isCorrect ? `○ ${item.durationLabel} (+${item.earned})` : "× 不正解"}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // ゲーム開始
+    async function startGame() {
+      startBtn.disabled = true;
+      startBtn.textContent = "楽曲を読み込み中...";
+
+      if (availableTracks.length === 0) {
+        availableTracks = await detectAvailableTracks();
+      }
+
+      // 10問分のデッキ作成
+      let pool = shuffle(availableTracks);
+      while (pool.length < TOTAL_QUESTIONS) {
+        pool = pool.concat(shuffle(availableTracks));
+      }
+      quizDeck = pool.slice(0, TOTAL_QUESTIONS);
+
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      maxStreak = 0;
+      correctCount = 0;
+      history = [];
+
+      startBtn.disabled = false;
+      startBtn.textContent = "挑戦を始める";
+
+      startScreen.style.display = "none";
+      resultScreen.classList.remove("active");
+      quizScreen.classList.add("active");
+
+      renderQuestion();
+    }
+
+    // イベント登録
+    buildTickRing();
+
+    startBtn.addEventListener("click", startGame);
+    retryBtn.addEventListener("click", startGame);
+
+    durBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        selectDuration(idx, true);
+      });
+    });
+
+    discWrapper.addEventListener("click", () => {
+      if (isAnswered) {
+        toggleFullPlayback();
+      } else {
+        playSnippet(DURATIONS[selectedDurationIdx].seconds);
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < TOTAL_QUESTIONS - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+  </script>
+</body>
+</html>
