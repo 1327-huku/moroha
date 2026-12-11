@@ -19,9 +19,7 @@
       --sage-dim: #5c6869;
       --crimson: #e11d24;
       --crimson-glow: #ff2e36;
-      --crimson-dark: #6e0d11;
       --amber-heat: #f59e0b;
-      --amber-deep: #d97706;
       --line-subtle: rgba(255, 255, 255, 0.10);
       --line-strong: rgba(255, 255, 255, 0.28);
       --font-jp: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
@@ -45,15 +43,45 @@
       overflow-x: hidden;
     }
 
-    /* 背景：漆黒の空間に微細な放射光と真紅の残響 */
+    /* 背景スライドショーコンテナ（固定） */
+    #bgSlideshow {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+    }
+
+    /* 各背景画像 */
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+      /* 白黒化し、コントラストを強めにする */
+      filter: grayscale(100%) contrast(1.2) brightness(0.6);
+    }
+
+    .bg-image.active {
+      opacity: 1;
+    }
+
+    /* 背景へのオーバーレイエフェクト（赤みがかったグラデーションと暗転） */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       z-index: -2;
       background:
-        radial-gradient(circle at 50% 40%, rgba(225, 29, 36, 0.15) 0%, rgba(245, 158, 11, 0.03) 30%, rgba(5, 5, 6, 0.98) 75%),
+        radial-gradient(circle at 50% 40%, rgba(225, 29, 36, 0.15) 0%, rgba(245, 158, 11, 0.03) 30%, rgba(5, 5, 6, 0.85) 75%),
         repeating-conic-gradient(from -90deg at 50% 40%, rgba(255, 255, 255, 0.018) 0deg 1.5deg, transparent 1.5deg 10deg);
+      pointer-events: none;
     }
 
     body::after {
@@ -62,7 +90,7 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.98);
+      box-shadow: inset 0 0 150px rgba(0, 0, 0, 1);
     }
 
     .app-shell {
@@ -74,9 +102,11 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      position: relative;
+      z-index: 10;
     }
 
-    /* 名言ディスプレイ（共通） */
+    /* 名言ディスプレイ */
     .quote-block {
       text-align: center;
       display: flex;
@@ -85,6 +115,10 @@
       justify-content: center;
       gap: 6px;
       animation: textReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 14px;
+      border-radius: 8px;
+      backdrop-filter: blur(2px);
     }
 
     .quote-text {
@@ -103,6 +137,7 @@
       font-weight: 600;
       letter-spacing: 0.1em;
       margin-top: 4px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
     @keyframes textReveal {
@@ -110,7 +145,7 @@
       100% { opacity: 1; transform: translateY(0); filter: blur(0); }
     }
 
-    /* ==================== スタート画面 ==================== */
+    /* スタート画面 */
     .start-screen {
       flex: 1;
       display: flex;
@@ -129,6 +164,7 @@
       align-items: center;
       justify-content: center;
       margin-bottom: -10px;
+      width: 100%;
     }
 
     .jacket-emblem {
@@ -136,7 +172,7 @@
       width: 120px;
       height: 120px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #1c1c20 0%, #070708 75%);
+      background: radial-gradient(circle at 35% 30%, rgba(28,28,32,0.85) 0%, rgba(7,7,8,0.95) 75%);
       border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow:
         0 0 0 5px rgba(255, 255, 255, 0.03),
@@ -145,6 +181,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      backdrop-filter: blur(4px);
     }
 
     .jacket-emblem::before {
@@ -176,7 +213,7 @@
       font-weight: 800;
       letter-spacing: 0.24em;
       color: var(--pure-white);
-      text-shadow: 0 4px 28px rgba(225, 29, 36, 0.5);
+      text-shadow: 0 4px 28px rgba(225, 29, 36, 0.7), 0 2px 4px rgba(0,0,0,0.8);
       margin-bottom: 6px;
       position: relative;
       display: inline-block;
@@ -194,16 +231,20 @@
 
     .title-group p {
       font-size: 12px;
-      color: var(--sage-muted);
+      color: var(--off-white);
       letter-spacing: 0.1em;
       line-height: 1.8;
       margin-top: 14px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.4);
+      padding: 6px 12px;
+      border-radius: 4px;
     }
 
     .btn-primary-action {
       width: 100%;
       padding: 16px 24px;
-      background: var(--pure-white);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--pure-white);
       color: #070708;
       font-family: var(--font-jp);
@@ -212,8 +253,9 @@
       letter-spacing: 0.24em;
       cursor: pointer;
       position: relative;
-      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2);
       transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      backdrop-filter: blur(4px);
     }
 
     .btn-primary-action:active {
@@ -223,7 +265,7 @@
       color: var(--pure-white);
     }
 
-    /* ==================== クイズ画面 ==================== */
+    /* クイズ画面 */
     .quiz-screen {
       display: none;
       flex-direction: column;
@@ -238,13 +280,15 @@
 
     .hud-header {
       padding-top: 2px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+      padding-bottom: 8px;
     }
 
     .hud-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
       align-items: end;
-      padding-bottom: 8px;
+      padding: 0 4px 8px;
     }
 
     .hud-item {
@@ -257,9 +301,10 @@
 
     .hud-label {
       font-size: 10px;
-      color: var(--sage-muted);
+      color: var(--off-white);
       letter-spacing: 0.16em;
       margin-bottom: 3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
 
     .hud-value {
@@ -269,23 +314,24 @@
       line-height: 1;
       color: var(--pure-white);
       letter-spacing: 0.03em;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
     }
 
     .hud-value .denom {
       font-size: 16px;
-      color: var(--sage-dim);
+      color: rgba(255,255,255,0.6);
       font-weight: 600;
     }
 
     .hud-value.heat-glow {
       color: var(--amber-heat);
-      text-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.6), 0 2px 4px rgba(0,0,0,0.8);
     }
 
     .progress-track {
       width: 100%;
       height: 2px;
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.2);
       position: relative;
       overflow: hidden;
     }
@@ -298,7 +344,6 @@
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* クイズ中の名言 */
     .quiz-quote-area {
       min-height: 48px;
       display: flex;
@@ -310,7 +355,7 @@
     .quiz-quote-area .quote-text {
       font-size: 11.5px;
       line-height: 1.6;
-      color: var(--off-white);
+      color: var(--pure-white);
     }
     
     .quiz-quote-area .quote-song {
@@ -324,8 +369,8 @@
     }
 
     .dur-btn {
-      background: var(--bg-panel);
-      border: 1px solid var(--line-subtle);
+      background: rgba(18, 18, 21, 0.75);
+      border: 1px solid rgba(255,255,255,0.15);
       padding: 9px 4px;
       display: flex;
       flex-direction: column;
@@ -335,27 +380,28 @@
       cursor: pointer;
       position: relative;
       transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
     }
 
     .dur-btn .dur-title {
       font-family: var(--font-jp);
       font-size: 14px;
       font-weight: 700;
-      color: var(--sage-muted);
+      color: var(--off-white);
       letter-spacing: 0.05em;
     }
 
     .dur-btn .dur-pts {
       font-family: var(--font-jp);
       font-size: 10.5px;
-      color: var(--sage-dim);
+      color: rgba(255,255,255,0.5);
       letter-spacing: 0.05em;
     }
 
     .dur-btn.active {
-      background: var(--pure-white);
+      background: rgba(255,255,255,0.95);
       border-color: var(--pure-white);
-      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16), inset 0 -3px 0 var(--crimson);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 -3px 0 var(--crimson);
       transform: translateY(-1px);
     }
 
@@ -370,10 +416,11 @@
     }
 
     .dur-btn.used:not(.active) {
-      border-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.1);
+      background: rgba(0,0,0,0.5);
     }
     .dur-btn.used:not(.active) .dur-title {
-      color: var(--off-white);
+      color: rgba(255,255,255,0.4);
     }
 
     .player-stage {
@@ -432,7 +479,7 @@
       stroke: var(--crimson-glow);
       stroke-width: 3.5;
       stroke-linecap: butt;
-      stroke-dasharray: 402; /* 近似値、JSで正確に計算 */
+      stroke-dasharray: 402;
       stroke-dashoffset: 402;
       filter: drop-shadow(0 0 8px rgba(255, 46, 54, 0.9));
     }
@@ -441,8 +488,8 @@
       width: 100px;
       height: 100px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #f0f0f2 34%, #111114 36%, #070708 68%, #18181c 100%);
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(240,240,242,0.9) 34%, rgba(17,17,20,0.95) 36%, rgba(7,7,8,0.95) 68%, rgba(24,24,28,0.95) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.7);
       box-shadow:
         0 0 0 4px rgba(225, 29, 36, 0.25),
         0 14px 32px rgba(0, 0, 0, 0.9),
@@ -454,6 +501,7 @@
       transition: transform 0.14s ease, box-shadow 0.2s ease;
       position: relative;
       z-index: 2;
+      backdrop-filter: blur(4px);
     }
 
     .disc-wrapper:active .play-core {
@@ -515,10 +563,10 @@
     .choice-btn {
       min-height: 44px;
       padding: 6px 10px 6px 12px;
-      background: linear-gradient(180deg, rgba(20, 20, 23, 0.94) 0%, rgba(11, 11, 13, 0.98) 100%);
-      border: 1px solid var(--line-subtle);
-      border-left: 2px solid rgba(147, 163, 164, 0.45);
-      color: var(--off-white);
+      background: linear-gradient(180deg, rgba(20, 20, 23, 0.85) 0%, rgba(11, 11, 13, 0.9) 100%);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-left: 2px solid rgba(147, 163, 164, 0.6);
+      color: var(--pure-white);
       font-family: var(--font-jp);
       font-size: 13px;
       font-weight: 600;
@@ -530,12 +578,14 @@
       position: relative;
       transition: all 0.16s ease;
       word-break: break-word;
+      backdrop-filter: blur(4px);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
 
     .choice-btn:hover:not(:disabled) {
-      border-color: var(--line-strong);
+      border-color: rgba(255,255,255,0.4);
       border-left-color: var(--pure-white);
-      background: var(--bg-panel-hover);
+      background: rgba(28, 28, 33, 0.95);
     }
 
     .choice-btn:active:not(:disabled) {
@@ -547,16 +597,17 @@
     }
 
     .choice-btn.correct {
-      background: var(--pure-white);
+      background: rgba(255, 255, 255, 0.95);
       border-color: var(--pure-white);
       border-left: 5px solid var(--crimson);
       color: #070708;
       font-weight: 800;
-      box-shadow: 0 6px 22px rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+      text-shadow: none;
     }
 
     .choice-btn.wrong {
-      background: linear-gradient(180deg, #991319 0%, #5c090d 100%);
+      background: linear-gradient(180deg, rgba(153, 19, 25, 0.95) 0%, rgba(92, 9, 13, 0.95) 100%);
       border-color: var(--crimson-glow);
       border-left: 5px solid #ff8085;
       color: var(--pure-white);
@@ -573,10 +624,11 @@
       justify-content: space-between;
       gap: 10px;
       padding: 8px 12px;
-      background: rgba(14, 14, 17, 0.96);
-      border: 1px solid var(--line-strong);
+      background: rgba(14, 14, 17, 0.9);
+      border: 1px solid rgba(255,255,255,0.2);
       border-left: 3px solid var(--crimson);
       animation: slideUp 0.2s ease;
+      backdrop-filter: blur(8px);
     }
 
     .next-bar.visible {
@@ -598,6 +650,7 @@
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.08em;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
 
     .result-badge .status-text.ok { color: var(--amber-heat); }
@@ -605,12 +658,13 @@
 
     .result-badge .song-sub {
       font-size: 11px;
-      color: var(--sage-muted);
+      color: var(--off-white);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
 
     .btn-next {
       padding: 10px 18px;
-      background: var(--pure-white);
+      background: rgba(255,255,255,0.95);
       border: 1px solid var(--pure-white);
       color: #070708;
       font-family: var(--font-jp);
@@ -627,7 +681,7 @@
       color: var(--pure-white);
     }
 
-    /* ==================== リザルト画面 ==================== */
+    /* リザルト画面 */
     .result-screen {
       display: none;
       flex-direction: column;
@@ -643,16 +697,17 @@
     .result-hero {
       text-align: center;
       padding: 24px 16px 20px;
-      background: linear-gradient(180deg, rgba(20, 20, 24, 0.95), rgba(9, 9, 11, 0.98));
-      border: 1px solid var(--line-strong);
+      background: linear-gradient(180deg, rgba(20, 20, 24, 0.85), rgba(9, 9, 11, 0.95));
+      border: 1px solid rgba(255,255,255,0.2);
       border-top: 3px solid var(--crimson);
       position: relative;
+      backdrop-filter: blur(8px);
     }
 
     .result-rank-label {
       font-family: var(--font-en);
       font-size: 11px;
-      color: var(--sage-muted);
+      color: var(--off-white);
       letter-spacing: 0.3em;
       margin-bottom: 6px;
     }
@@ -663,22 +718,50 @@
       font-weight: 800;
       line-height: 1;
       color: var(--pure-white);
-      text-shadow: 0 0 26px rgba(245, 158, 11, 0.35);
+      text-shadow: 0 0 26px rgba(245, 158, 11, 0.6), 0 2px 4px rgba(0,0,0,0.8);
       margin-bottom: 6px;
     }
 
     .result-score-max {
       font-family: var(--font-en);
       font-size: 11px;
-      color: var(--sage-muted);
+      color: rgba(255,255,255,0.6);
       letter-spacing: 0.18em;
     }
     
     .final-quote-area {
       margin-top: 20px;
       padding-top: 20px;
-      border-top: 1px solid var(--line-subtle);
+      border-top: 1px solid rgba(255,255,255,0.15);
       min-height: 70px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-cell {
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 10px;
+      border-radius: 4px;
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-cell span:first-child {
+      display: block;
+      font-size: 11px;
+      color: var(--off-white);
+      margin-bottom: 2px;
+    }
+
+    .stat-cell span:last-child {
+      font-family: var(--font-en);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--pure-white);
     }
 
     .history-list {
@@ -695,22 +778,24 @@
       align-items: center;
       justify-content: space-between;
       padding: 9px 12px;
-      background: rgba(16, 16, 19, 0.92);
-      border: 1px solid var(--line-subtle);
+      background: rgba(16, 16, 19, 0.85);
+      border: 1px solid rgba(255,255,255,0.1);
       font-size: 12.5px;
+      backdrop-filter: blur(4px);
     }
 
-    .history-item.ok { border-left: 3px solid var(--pure-white); }
+    .history-item.ok { border-left: 3px solid rgba(255,255,255,0.8); }
     .history-item.ng { border-left: 3px solid var(--crimson); }
 
     .history-title {
       color: var(--pure-white);
       font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
 
     .history-meta {
       font-size: 11px;
-      color: var(--sage-muted);
+      color: var(--off-white);
       white-space: nowrap;
       margin-left: 8px;
     }
@@ -722,6 +807,17 @@
   </style>
 </head>
 <body>
+  <!-- ==================== 背景スライドショー ==================== -->
+  <div id="bgSlideshow">
+    <div class="bg-image active" style="background-image: url('JPEG画像.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 2.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 3.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 4.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 5.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 6.JPEG');"></div>
+    <div class="bg-image" style="background-image: url('JPEG画像 7.JPEG');"></div>
+  </div>
+
   <div class="app-shell">
     <!-- ==================== スタート画面 ==================== -->
     <section id="startScreen" class="start-screen">
@@ -845,24 +941,75 @@
 
   <script>
     // =========================================================================
-    // 名言データ (MOROHAの覚悟・現実・愛の言葉たち)
+    // 背景スライドショー制御
+    // =========================================================================
+    const bgImages = document.querySelectorAll('.bg-image');
+    let currentBgIndex = 0;
+    
+    // 画像をシャッフルする配列を作成
+    let bgOrder = Array.from({length: bgImages.length}, (_, i) => i);
+    
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    function startBgSlideshow() {
+      // 最初に並び替えておく
+      bgOrder = shuffleArray(bgOrder);
+      
+      // 初期状態の表示を更新
+      bgImages.forEach(img => img.classList.remove('active'));
+      bgImages[bgOrder[0]].classList.add('active');
+      
+      setInterval(() => {
+        bgImages[bgOrder[currentBgIndex]].classList.remove('active');
+        currentBgIndex = (currentBgIndex + 1) % bgImages.length;
+        
+        // 1巡したら再度シャッフル
+        if(currentBgIndex === 0) {
+            bgOrder = shuffleArray(bgOrder);
+        }
+        
+        bgImages[bgOrder[currentBgIndex]].classList.add('active');
+      }, 7000); // 7秒ごとに切り替え（transition 2s を含むので、5秒表示+2秒クロスフェード）
+    }
+
+    startBgSlideshow();
+
+    // =========================================================================
+    // 名言データ
     // =========================================================================
     const QUOTES = [
-      { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命", type: "resolve" },
-      { text: "悔しさや悲しみ恥ずかしさに\nお前が負けてもいい理由などない", song: "革命", type: "resolve" },
-      { text: "他人の名言 全部 綺麗事\n自分の宣言だけが本物", song: "宿命", type: "resolve" },
+      { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて
+半径0mの世界を変える", song: "革命", type: "resolve" },
+      { text: "悔しさや悲しみ恥ずかしさに
+お前が負けてもいい理由などない", song: "革命", type: "resolve" },
+      { text: "他人の名言 全部 綺麗事
+自分の宣言だけが本物", song: "宿命", type: "resolve" },
       { text: "覚悟があれば足下が道だ", song: "宿命", type: "resolve" },
       { text: "問題は君が普通で終わっていいかって事さ", song: "夜に数えて", type: "resolve" },
       { text: "天下一への近道は地道", song: "一文銭", type: "resolve" },
-      { text: "輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く\n悔しいならやって見せろと自分 自分なんかとそれ押し込める自分", song: "ハダ色の日々", type: "resolve" },
-      { text: "金がなくたって心は錦だ\nそれを言ったのはどこの金持ちだ", song: "米", type: "reality" },
+      { text: "輝ける奴とそれ見てる奴 えぐり込む筆圧で線を引く
+悔しいならやって見せろと自分 自分なんかとそれ押し込める自分", song: "ハダ色の日々", type: "resolve" },
+      { text: "金がなくたって心は錦だ
+それを言ったのはどこの金持ちだ", song: "米", type: "reality" },
       { text: "小銭掴んで殴り込む明日", song: "米", type: "reality" },
-      { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭", type: "reality" },
-      { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow", type: "reality" },
-      { text: "アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに\n塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ", song: "ハダ色の日々", type: "reality" },
-      { text: "俺は弱い すぐに調子乗る\nそれでも 愛された記憶だけは片時も離さない", song: "五文銭", type: "love" },
-      { text: "一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う\nそんな君との一生が俺のお願い", song: "ネクター", type: "love" },
-      { text: "夢を諦めた奴の分まで なんて言わねえ\nそいつの夢はそいつだけのもの", song: "やめるなら今だ", type: "love" }
+      { text: "勝ち負けで言えば負けばかり
+それでも続けてきた日々だ", song: "三文銭", type: "reality" },
+      { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた
+だけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow", type: "reality" },
+      { text: "アイラインなしのすっぴんの眼差しが何より一番に綺麗なのに
+塗りつけちゃうあの子の気持ち 最近少しわかる気がするんだ", song: "ハダ色の日々", type: "reality" },
+      { text: "俺は弱い すぐに調子乗る
+それでも 愛された記憶だけは片時も離さない", song: "五文銭", type: "love" },
+      { text: "一生のお願いを君は何度も使う もう一生のお願いじゃないねって笑う
+そんな君との一生が俺のお願い", song: "ネクター", type: "love" },
+      { text: "夢を諦めた奴の分まで なんて言わねえ
+そいつの夢はそいつだけのもの", song: "やめるなら今だ", type: "love" }
     ];
 
     function getRandomQuote(typeFilter = null) {
@@ -872,12 +1019,12 @@
 
     function renderQuote(elementId, quoteObj) {
       const el = document.getElementById(elementId);
-      // 再生アニメーションのために一度DOMをリセット
       el.style.animation = 'none';
       el.offsetHeight; /* trigger reflow */
       el.style.animation = null;
       
-      const formattedText = quoteObj.text.replace(/\n/g, '<br>');
+      const formattedText = quoteObj.text.replace(/
+/g, '<br>');
       el.innerHTML = `
         <div class="quote-text">「${formattedText}」</div>
         <div class="quote-song">— 『${quoteObj.song}』</div>
@@ -1000,7 +1147,7 @@
         const isMajor = i % 5 === 0;
         const r1 = isMajor ? 73 : 74.5;
         const r2 = 78;
-        const stroke = isMajor ? "rgba(255, 255, 255, 0.75)" : "rgba(147, 163, 164, 0.32)";
+        const stroke = isMajor ? "rgba(255, 255, 255, 0.9)" : "rgba(255, 255, 255, 0.4)";
         const width = isMajor ? 1.4 : 0.9;
         html += `<line x1="${cx}" y1="${cy - r1}" x2="${cx}" y2="${cy - r2}" stroke="${stroke}" stroke-width="${width}" transform="rotate(${angle} ${cx} ${cy})" />`;
       }
@@ -1288,13 +1435,16 @@
 
       let resultQuoteObj;
       if (score >= 900) {
-        resultQuoteObj = { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて\n半径0mの世界を変える", song: "革命" };
+        resultQuoteObj = { text: "真っ暗闇の未来に描き殴る蛍光ペンを求めて
+半径0mの世界を変える", song: "革命" };
       } else if (score >= 700) {
         resultQuoteObj = { text: "覚悟があれば足下が道だ", song: "宿命" };
       } else if (score >= 400) {
-        resultQuoteObj = { text: "勝ち負けで言えば負けばかり\nそれでも続けてきた日々だ", song: "三文銭" };
+        resultQuoteObj = { text: "勝ち負けで言えば負けばかり
+それでも続けてきた日々だ", song: "三文銭" };
       } else {
-        resultQuoteObj = { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた\nだけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow" };
+        resultQuoteObj = { text: "明日やろうは馬鹿野郎 そんな言葉は何度も聞いた
+だけど俺は弱えから 今日も明日やろうって思っちまうんだ", song: "tomorrow" };
       }
       
       renderQuote('resultQuote', resultQuoteObj);
