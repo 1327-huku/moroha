@@ -779,7 +779,8 @@
     }
 
     /* 縦書きの一言 */
-    .side-stage { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; min-height: 160px; }
+    .side-stage { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; min-height: 185px; }
+    .quiz-screen .side-stage { min-height: 165px; }
     .verse, .verse-from {
       position: absolute; top: 0; bottom: 0; writing-mode: vertical-rl; overflow: hidden;
       pointer-events: none; text-shadow: 0 0 10px #000, 0 1px 3px #000;
@@ -788,17 +789,17 @@
     /* ======== 修正: 文字が見切れないように横幅と余白を調整 ======== */
     .verse { 
       right: 0; 
-      max-width: calc(50% - 66px); /* 余裕を持たせる */
-      font-size: 11px; /* 少し小さく */
+      max-width: calc(50% - 64px); /* 中央の円と被らない幅 */
+      font-size: 10.5px;
       font-weight: 600; 
-      line-height: 1.8; 
-      letter-spacing: .16em; 
-      white-space: pre-wrap; /* pre-lineからpre-wrapに変更し、長い行が折り返されるように */
+      line-height: 1.65; 
+      letter-spacing: .12em; 
+      white-space: pre-wrap;
       border-right: 1px solid var(--crimson); 
       padding-right: 6px; 
       animation: verseIn 1s ease; 
       display: flex;
-      align-items: center; /* 縦方向の中央寄せ */
+      align-items: center;
     }
     
     .verse-from { 
@@ -975,8 +976,8 @@ function verse(avoid) {
     el.textContent = text.trim().split('/').map(s => s.trim()).join('\n');
     el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
   });
-  // 問題中は曲名を出さない（ヒントになるため）
-  document.querySelectorAll('[data-from]').forEach(el => el.textContent = !avoid && song.trim() ? `『${song.trim()}』` : '');
+  // 常に左側に『曲名』を表示（問題中の曲はavoidで除外済みのためヒントにならない）
+  document.querySelectorAll('[data-from]').forEach(el => el.textContent = song.trim() ? `『${song.trim()}』` : '');
 }
 // 自動セーブや手動セーブ機能はUI上非表示にしたため、常に内蔵の言葉が使われます。
 $('saveWords').onclick = () => {
